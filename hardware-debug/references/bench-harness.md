@@ -18,3 +18,14 @@ For multi-step development, use `task-add SESSION --owner agent|human --text …
 When the person changes direction, use `revise SESSION --instruction "their actual words" --goal … --accept …`; supply the fields that changed. Preserve the original revision on outstanding measurements and reconcile affected tasks. Closing a revised goal as met needs an observation from the current revision. A blocked instrument is evidence about available tools. Choose an alternative check before handing more work to the person.
 
 The live session is stored in `.hardware-debug/sessions.sqlite3`. When a result is worth reusing, write the concise Markdown case described in [project memory](memory.md) and include the session ID for provenance. If the local runtime is unavailable, keep working with the same handoff structure in chat and capture any evidence in Markdown.
+
+## Verify a second board
+
+Once the first session has met its acceptance check, collect its exact board revision, firmware version, wiring and configuration. Record references to configuration containing secrets. Export the recipe to a UTF-8 JSON file and pass it with the firmware to the next operator. From a shell with UTF-8 output:
+
+```sh
+python bench.py handoff SOURCE_SESSION --board "ESP32 rev 1" --firmware "git commit abc123" --wiring "3V3 to 3V3, GND to GND, SDA to GPIO18, SCL to GPIO19" --config "sensor address 0x76" > board.json
+python bench.py --project TARGET_PROJECT deploy --recipe board.json --unit balcony-02
+```
+
+Use the installed script path and an existing target project directory. In Windows PowerShell 5.1 pipe the export through `Out-File -Encoding utf8 board.json`. The agent runs these commands. The returned session keeps the first board's setup and acceptance criterion. Use the normal bench loop to bring up the named unit, power-cycle it when the criterion calls for that, observe its actual output and finish with its own evidence. Running deploy again with the same recipe and unit resumes the same session. Firmware installation uses the project's normal tools.

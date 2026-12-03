@@ -45,3 +45,17 @@ footer {color:#445b4a}
   header nav a[href="#start"] {display:none}
   .start .setupgrid {min-width:0}
 }
+
+.board-art {display:block;width:100%;height:auto}
+.hero h1 {font-size:clamp(3.6rem,6.3vw,6.4rem);line-height:.98;letter-spacing:-.065em}
+.hero .lead {font-size:clamp(1.25rem,2vw,1.75rem)}
+.board {background:#11272a;box-shadow:0 20px 45px -25px #173c34aa}
+.bar,.cap {background:#12272a;border-color:#39504f}
+.eyebrow::before {background:#db8846}
+.workflow {padding:clamp(40px,5vw,72px) 0 0}
+.workflow h2 {font-size:clamp(1.8rem,3.1vw,2.8rem);line-height:1.1;letter-spacing:-.04em}
+.stages {display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.stages a {display:grid;gap:6px;align-content:start;border-top:2px solid #809988;padding:18px 8px 16px 0}
+.stages a:hover {border-color:#ca793e}
+.stages b {font-size:1.3rem}.stages span {color:#455e50}
+@media(max-width:700px){.stages{grid-template-columns:1fr;gap:0}.hero h1{font-size:clamp(3.5rem,12vw,5rem)}}

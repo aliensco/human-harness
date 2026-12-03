@@ -21,3 +21,5 @@ For hands-on work in a project, use [the bench harness](references/bench-harness
 Use [project memory](references/memory.md) to resume a session and write a short case once a useful finding or completed diagnosis exists. Record an unresolved result as unresolved, including the best next check. If the user asks for advice only or there is no project context, provide a short handoff when useful.
 
 When the person reviews a verified decision, use [case replay](references/replay.md) to link their judgment to the live evidence. Saving a new reviewed choice triggers a bounded, reversible update to the project's action ranking. Record the person's actual judgment; ordinary bench work can continue without review. Keep publication of local findings within the user's explicit sharing request.
+
+For another physical unit, use the [second-board handoff](references/bench-harness.md#verify-a-second-board). Export the verified setup, open a target session and collect fresh acceptance evidence on that device.

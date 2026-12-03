@@ -35,6 +35,32 @@ class BenchTest(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
 
+    def test_handoff_requires_verification_and_target_earns_its_own_result(self):
+        export = ["handoff", self.session, "--board", "ESP32 rev 1", "--firmware", "fw@abc",
+                  "--wiring", "SDA=18 SCL=19", "--config", "0x76"]
+        self.run_cli(*export, error="Verify the source board")
+        reading = self.run_cli("observe", self.session, "--source", "serial", "--text", "0x76")
+        self.run_cli("finish", self.session, "--outcome", "met", "--summary", "Scanner found sensor",
+                     "--evidence", str(reading["id"]))
+        recipe = self.run_cli(*export)
+        with tempfile.TemporaryDirectory() as target:
+            file = Path(target) / "board.json"
+            file.write_text(json.dumps(recipe), encoding="utf-8-sig")
+            self.cli[-1] = target
+            deploy = ["deploy", "--recipe", str(file), "--unit", "balcony-02"]
+            unit = self.run_cli(*deploy)
+            self.assertEqual(unit["events"], [])
+            self.assertEqual(unit["status"], "active")
+            self.assertEqual(unit["deployment"]["recipe"]["source"], self.session)
+            self.assertEqual(unit["id"], self.run_cli(*deploy)["id"])
+            finish = ["finish", unit["id"], "--outcome", "met", "--summary", "Retested after restart"]
+            self.run_cli(*finish, "--evidence", str(reading["id"]), error="Evidence must cite")
+            fresh = self.run_cli("observe", unit["id"], "--source", "unit-02", "--text", "0x76 after restart")
+            self.run_cli(*finish, "--evidence", str(fresh["id"]))
+            self.assertEqual(self.run_cli(*deploy)["status"], "met")
+            file.write_text(json.dumps(dict(recipe, firmware="changed")), encoding="utf-8")
+            self.run_cli(*deploy, error="different handoff")
+
     def test_resume_and_finish_with_evidence(self):
         action = self.run_cli(*self.request)
         session = self.run_cli("status", self.session)

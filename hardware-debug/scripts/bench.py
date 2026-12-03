@@ -53,9 +53,9 @@ def add_event(session, kind, **data):
     return event
 
 
-def start(connection, args):
+def start(connection, args, *, identifier=None, deployment=None):
     session = {
-        "id": uuid.uuid4().hex,
+        "id": identifier or uuid.uuid4().hex,
         "goal": args.goal,
         "acceptance": args.accept,
         "goal_version": 1,
@@ -66,10 +66,51 @@ def start(connection, args):
         "pending": None,
         "events": [],
     }
+    if deployment:
+        session["deployment"] = deployment
     connection.execute(
         "INSERT INTO sessions VALUES (?, ?)", (session["id"], json.dumps(session))
     )
     return session
+
+
+def handoff(connection, args):
+    source = session_command(connection, argparse.Namespace(session=args.session, command="status"))
+    if source["status"] != "met":
+        raise ValueError("Verify the source board before exporting its handoff.")
+    finish_event = source["events"][-1]
+    return {
+        "format": "human-harness/board-handoff/v1",
+        "source": source["id"],
+        "goal": source["goal"],
+        "acceptance": source["acceptance"],
+        "board": args.board,
+        "firmware": args.firmware,
+        "wiring": args.wiring,
+        "configuration": args.config,
+        "source_verification": finish_event["text"],
+    }
+
+
+def deploy(connection, args):
+    with args.recipe.open(encoding="utf-8-sig") as stream:
+        recipe = json.load(stream)
+    if not isinstance(recipe, dict) or recipe.get("format") != "human-harness/board-handoff/v1":
+        raise ValueError("Expected a Human Harness board handoff v1.")
+    fields = ("source", "goal", "acceptance", "board", "firmware", "wiring", "configuration", "source_verification")
+    if any(not isinstance(recipe.get(field), str) or not recipe[field].strip() for field in fields):
+        raise ValueError("The handoff is missing required board or verification details.")
+    deployment = {"unit": args.unit, "recipe": {field: recipe[field] for field in fields}}
+    key = json.dumps([recipe["source"], args.unit])
+    identifier = uuid.uuid5(uuid.NAMESPACE_URL, key).hex
+    existing = connection.execute("SELECT data FROM sessions WHERE id = ?", (identifier,)).fetchone()
+    if existing:
+        session = json.loads(existing[0])
+        if session.get("deployment") != deployment:
+            raise ValueError("This unit already has a session for a different handoff from that source.")
+        return session
+    setup = argparse.Namespace(goal=recipe["goal"], accept=recipe["acceptance"], setup=recipe["board"])
+    return start(connection, setup, identifier=identifier, deployment=deployment)
 
 
 def list_sessions(connection, _args):
@@ -247,6 +288,17 @@ def parser():
     command.set_defaults(handler=start)
     commands.add_parser("list", help="find sessions in this project").set_defaults(handler=list_sessions)
 
+    command = commands.add_parser("handoff", help="export a verified board recipe as JSON")
+    command.add_argument("session")
+    for field in ("board", "firmware", "wiring", "config"):
+        command.add_argument(f"--{field}", type=nonempty, required=True)
+    command.set_defaults(handler=handoff)
+
+    command = commands.add_parser("deploy", help="open or resume verification on another physical unit")
+    command.add_argument("--recipe", type=Path, required=True)
+    command.add_argument("--unit", type=nonempty, required=True)
+    command.set_defaults(handler=deploy)
+
     command = commands.add_parser("status", help="read the full session and pending action")
     command.add_argument("session")
 
@@ -312,8 +364,8 @@ def main():
         if args.command == "list" and not path.is_file():
             result = []
         else:
-            with database(path, create=args.command == "start") as connection:
-                if args.command in ("start", "list"):
+            with database(path, create=args.command in ("start", "deploy")) as connection:
+                if args.command in ("start", "list", "handoff", "deploy"):
                     result = args.handler(connection, args)
                 else:
                     result = session_command(connection, args)
