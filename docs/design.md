@@ -2,6 +2,12 @@
 
 The person sets the goal and defines what success looks like. The agent chooses and runs the software work it can perform, then asks for a specific observation or physical change when it needs hands at the bench. The harness ties each observation to the action that produced it so either collaborator can pick up the work.
 
+## From a first build to deployment
+
+Two real-world trials define the product goal. For a first build, give a newcomer a supported kit and an everyday goal, such as reading the temperature on a balcony. Observe whether they can get a reading from the actual device, how long that takes and which instructions require outside help.
+
+For deployment, give a second person a fresh board of the same revision and the first project's wiring, firmware version, configuration and acceptance check. Have them install it at the intended location, power-cycle it and verify a fresh reading where the user expects to see it. Record which steps they can reproduce and what they still have to ask the original builder. This second-device trial is the first deployment milestone.
+
 ## Design references
 
 | Reference | What its authors studied | Design choice for Human Harness |

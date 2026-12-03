@@ -1,12 +1,12 @@
 # Human Harness
 
-**A closed loop for humans and AI to operate real hardware together.**
+**Our goal is to make it easy to build your first hardware project and deploy it wherever you need it.**
 
-**AI 与人闭环操作硬件。**
+**我们的愿景是让每个人都能轻松上手硬件开发，把做好的设备部署到需要它的地方。**
 
 An open-source harness for building and debugging hardware with an AI agent. **You set the goal and what counts as success.** The agent works through code, logs, builds and any available tools. When it needs a physical action, it gives you one concrete instruction. Your result goes back into the same session and determines the next step.
 
-一个让人与 AI 一起开发硬件的开源 harness。你定方向和验收条件，AI 自己处理它能做的工作。需要在真机上接线、测量、按键或复测时，它告诉你具体怎么做。你回一句结果，AI 就能继续推进。关掉聊天，排查状态也留在项目里。
+你可以从一句「我想知道阳台上现在多少度」开始。你决定想看到什么结果，AI 处理代码和日志，需要你接线或测量时，给你一个具体动作。今天的 Human Harness 从开发板调试和真机验证做起。我们希望下一位拿到这个项目的人，也能用留下的接线、固件和验收记录，把第二台设备装好并用起来。
 
 ## Run the learning loop
 
