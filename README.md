@@ -1,5 +1,7 @@
 # Human Harness
 
+[中文项目主页](https://aliensco.github.io/human-harness/)
+
 **Our goal is to make it easy to build your first hardware project and deploy it wherever you need it.**
 
 **我们的愿景是让每个人都能轻松上手硬件开发，把做好的设备部署到需要它的地方。**
