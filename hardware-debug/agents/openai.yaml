@@ -1,0 +1,4 @@
+interface:
+  display_name: "Hardware Debug"
+  short_description: "Guide hands-on debugging and remember results"
+  default_prompt: "Use $hardware-debug to choose the next bench measurement and record the result."
