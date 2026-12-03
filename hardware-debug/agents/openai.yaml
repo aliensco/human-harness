@@ -1,4 +1,4 @@
 interface:
-  display_name: "Hardware Debug"
-  short_description: "Guide hands-on debugging and remember results"
+  display_name: "Human Harness"
+  short_description: "Operate real hardware with AI in a closed loop"
   default_prompt: "Use $hardware-debug to choose the next bench measurement and record the result."

@@ -3,7 +3,7 @@ name: hardware-debug
 description: Guide hands-on debugging and bring-up of low-voltage development boards and peripherals, especially ESP32 I2C devices that do not respond. Use for board/firmware fault isolation with code, wiring, logs and bench measurements, to resume a board debug session, or to capture and replay verified hardware lessons. 调试开发板、ESP32 和 I²C 外设，选择下一步测量并积累排查经验。
 ---
 
-# Hardware Bench Harness
+# Human Harness
 
 Work toward the user's hardware goal and acceptance check. Reply in the user's language and match their experience and available tools.
 

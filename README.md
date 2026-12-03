@@ -1,4 +1,8 @@
-# Hardware Bench Harness
+# Human Harness
+
+**A closed loop for humans and AI to operate real hardware together.**
+
+**AI 与人闭环操作硬件。**
 
 An open-source harness for building and debugging hardware with an AI agent. **You set the goal and what counts as success.** The agent works through code, logs, builds and any available tools. When it needs a physical action, it gives you one concrete instruction. Your result goes back into the same session and determines the next step.
 
