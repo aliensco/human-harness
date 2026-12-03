@@ -1,34 +1,39 @@
-# Hardware Debug Skill
+# Hardware Bench Harness
 
-An open-source Agent Skill for hands-on embedded bring-up. The agent reads available code and logs, then guides one bench action at a time. Your measurements decide the next move. Verified findings carry forward to the next session.
+An open-source harness for building and debugging hardware with an AI agent. **You set the goal and what counts as success.** The agent works through code, logs, builds and any available tools. When it needs a physical action, it gives you one concrete instruction. Your result goes back into the same session and determines the next step.
 
-一个面向 Maker 的硬件调试 Skill。AI 先看代码和日志，再告诉你下一步测哪里。每次排查留下读数和复测结果，下次可以接着用。
+一个让人与 AI 一起开发硬件的开源 harness。你定方向和验收条件，AI 自己处理它能做的工作。需要在真机上接线、测量、按键或复测时，它告诉你具体怎么做。你回一句结果，AI 就能继续推进。关掉聊天，排查状态也留在项目里。
 
-## Install
+## Try it
 
-Clone this repository or download it from GitHub. Copy the entire [hardware-debug/](hardware-debug/) folder into the skills directory of the firmware project you want to debug.
+Copy the entire [hardware-debug/](hardware-debug/) folder into `.agents/skills/` for Codex or `.claude/skills/` for Claude Code, inside your firmware project. The persistent harness uses Python 3.10+ and its standard library. Start a new session in the firmware project and use `$hardware-debug` in Codex or `/hardware-debug` in Claude Code. [Manual skill installation](https://developers.openai.com/api/reference/cli#installation)
 
-| Agent | Project directory |
+> $hardware-debug 目标是让 ESP32 扫到新接的 I²C 模块。验收条件是同一个扫描程序重跑后稳定看到预期地址。先自己看项目代码和日志。我手边有万用表，真机需要我动手时给我一个具体动作。
+
+For a confirmed 3.3 V module with no visible wiring mismatch, a handoff might read:
+
+> 保持 USB 供电，万用表拨直流电压档。黑表笔接模块 GND，红表笔碰模块 3V3。回我读数，单位 V。接近 3.3 V 就查总线，接近 0 V 就追供电线。
+
+Reply `0.02 V` in chat. The agent attaches that result to the pending action and uses it to choose the next check. The person at the bench can also say a step is blocked and explain why.
+
+## How it works
+
+| Part | Role |
 | --- | --- |
-| Codex | `.agents/skills/` |
-| Claude Code | `.claude/skills/` |
+| [Skill](hardware-debug/SKILL.md) | Decides when the agent can act, when it needs the person and how to turn the result into the next decision. ESP32 I²C is the first detailed playbook. |
+| [Session runtime](hardware-debug/scripts/bench.py) | Stores goal, acceptance criteria, evidence and at most one pending physical action per session in the project. Supports resuming and tracing verification to observations. |
+| [Project memory](hardware-debug/references/memory.md) | Turns useful findings into short Markdown cases for the next session. |
+| [Case replay](hardware-debug/references/replay.md) | Uses verified cases to propose and evaluate changes to future check ordering. |
 
-Start a new agent session in that project. In Codex, ask:
+The agent runs the [bench commands](hardware-debug/references/bench-harness.md). The user can stay in chat. To inspect sessions directly from a project with the Codex layout:
 
-> Use $hardware-debug. My USB-powered ESP32 scans no addresses from a 3.3 V I²C module. Read my scanner code, then tell me the one thing to check. I have a multimeter.
-
-For Claude Code, invoke `/hardware-debug` with the same request. [Project skill paths and manual installation](https://developers.openai.com/api/reference/cli#installation)
-
-## What the first version covers
-
-- ESP32 and I²C bring-up, including missing addresses, scan timeouts and driver failures after a device responds.
-- Project-local Markdown memory under `.hardware-debug/cases/`. A case records the setup, first useful evidence, change and repeat of the original check.
-- A [case replay workflow](hardware-debug/references/replay.md) to improve which check the Skill suggests first. The agent can draft a focused change from confirmed findings. Maintainers can compare the behavior against varied scenarios before merging it.
-
-The Skill runs through your coding agent with ordinary project file access. You take the measurements and report the results. No special instrument connection is required.
+```sh
+python .agents/skills/hardware-debug/scripts/bench.py list
+python .agents/skills/hardware-debug/scripts/bench.py status SESSION_ID
+```
 
 ## Contribute a case
 
-Include the board and module revision, firmware or minimal reproduction, expected behavior, actual readings, the change, and the repeat of the original test. If you are proposing a new lesson, include a similar symptom with a different cause. [Replay instructions and starter fixtures](evals/README.md)
+Include the board and module revision, firmware or minimal reproduction, expected behavior, actual readings, the change, and the repeat of the original test. When proposing a new lesson, include a similar symptom with a different cause. [Replay fixtures](evals/README.md)
 
 [MIT license](LICENSE)

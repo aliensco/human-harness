@@ -1,0 +1,18 @@
+# Bench harness
+
+Use the harness when the user is working toward a result on real hardware and the session needs to survive a handoff or interruption. The agent runs the commands. The person can reply with a reading, log, photo or a short description in chat as usual.
+
+Run `python <skill-dir>/scripts/bench.py --project <firmware-project> COMMAND` using Python 3.10 or later. Arguments and the active session ID are project-local. Commands return JSON. Run a command with `--help` for its arguments.
+
+| Step | Command | Ownership |
+| --- | --- | --- |
+| Set the direction | `start --goal … --accept … --setup …` | Record the user's goal and acceptance check. Infer a check only when it directly follows from the request and state it visibly. Ask when an ambiguous check changes the work. Record board, revision, firmware and tools as known. |
+| Work independently | `observe SESSION --source … --text …` | Use available code, logs, build/test tools and connected instruments in scope. Record useful evidence with its actual source, including unsolicited observations from the person. A hypothesis is not evidence. |
+| Delegate the missing physical action | `request SESSION --instruction … --tool … --state … --expect … --why …` | Give one action at a time. Name the real board/endpoint, tool or mode, powered state, and exact result to return. Explain briefly what the result decides. Include the returned action ID in the handoff. |
+| Receive the result | `report SESSION ACTION --outcome observed --text …` | Keep the person's literal reading or reported outcome. Use `blocked` if the action could not be performed or `skipped` if it was declined or superseded. Reply with the next action supported by the evidence; use available tools before asking for another physical step. |
+| Resume | `list`, then `status SESSION` | Read the current goal, observations and pending action. Continue using the same session. If a result is already in the conversation, record it directly rather than asking for it again. |
+| Verify | `finish SESSION --outcome met --summary … --evidence EVENT` | Close as `met` when observed results satisfy the user's acceptance check. Repeat `--evidence` for multiple observations. Leave it active when work can continue; use `unresolved` when ending without reaching the goal. |
+
+When the goal changes materially, record the new direction in a new session and refer to the earlier session in the setup where relevant. A blocked instrument is evidence about available tools. Choose an alternative check before handing more work to the user.
+
+The live session is stored in `.hardware-debug/sessions.sqlite3`. When a result is worth reusing, write the concise Markdown case described in [project memory](memory.md) and include the session ID for provenance. If the local runtime is unavailable, keep working with the same handoff structure in chat and capture any evidence in Markdown.

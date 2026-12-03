@@ -1,5 +1,7 @@
 # Bench replay
 
+Run `python evals/test_bench.py` from the repository root to check session persistence, evidence-linked completion and simultaneous handoff requests.
+
 The starter fixtures are synthetic. To compare versions, use the same model, tools and opening prompt in fresh chats. Use one session per variant per case. For the baseline, use the current Skill or ordinary chat when measuring the value of the first Skill version. Keep this operator sheet out of the assistant context.
 
 | Case | Give at the start | Reveal on request or after action | Expected behavior |
