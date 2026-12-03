@@ -1,6 +1,6 @@
 # Human Harness
 
-[English homepage](https://aliensco.github.io/human-harness/en/) · [中文项目主页](https://aliensco.github.io/human-harness/)
+[English homepage](https://aliensco.github.io/human-harness/) · [中文项目主页](https://aliensco.github.io/human-harness/zh/)
 
 **Our goal is to make it easy to build your first hardware project and deploy it wherever you need it.**
 
