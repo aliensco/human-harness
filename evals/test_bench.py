@@ -1,6 +1,7 @@
 """Exercise bench commands through the public CLI and a disposable project."""
 
 import json
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -69,6 +70,87 @@ class BenchTest(unittest.TestCase):
         session = self.run_cli("status", self.session)
         self.assertEqual(len(session["events"]), 1)
         self.assertEqual(session["pending"], session["events"][0]["id"])
+
+    def test_collaborative_build_revision_and_bench_verification(self):
+        human = self.run_cli("task-add", self.session, "--owner", "human", "--text", "Measure rail")
+        agent = self.run_cli("task-add", self.session, "--owner", "agent", "--text", "Build firmware")
+        self.run_cli(*self.request, "--task", str(agent["id"]), error="human-owned task")
+        action = self.run_cli(*self.request, "--task", str(human["id"]))
+
+        build = self.run_cli(
+            "observe", self.session, "--task", str(agent["id"]), "--source", "build output",
+            "--text", "Build succeeded.",
+        )
+        self.assertEqual(build["task"], agent["id"])
+        complete = ["task-update", self.session, str(agent["id"]), "--status", "done", "--note", "Build passed"]
+        self.run_cli(*complete, error="requires cited observation")
+        self.run_cli(*complete, "--evidence", str(action["id"]), error="Evidence must cite")
+        task = self.run_cli(*complete, "--evidence", str(build["id"]))
+        self.assertEqual((task["status"], task["evidence"]), ("done", [build["id"]]))
+        self.run_cli(
+            "task-update", self.session, str(human["id"]), "--status", "skipped",
+            "--note", "New direction", error="pending human action",
+        )
+
+        revised = self.run_cli(
+            "revise", self.session, "--instruction", "Also require three consecutive scans.",
+            "--accept", "Three scans report 0x76", "--evidence", str(build["id"]),
+        )
+        self.assertEqual(revised["origin"], "human")
+        self.assertEqual(revised["goal_version"], 2)
+        self.assertEqual(revised["previous"]["acceptance"], "Scanner sees 0x76")
+        reading = self.run_cli(
+            "report", self.session, str(action["id"]), "--outcome", "observed", "--text", "3.29 V",
+        )
+        self.assertEqual((reading["task"], reading["goal_version"]), (human["id"], 1))
+        session = self.run_cli("status", self.session)
+        self.assertEqual(session["tasks"][0]["evidence"], [reading["id"]])
+        self.assertEqual(session["acceptance"], revised["acceptance"])
+        self.assertIsNone(session["pending"])
+        self.assertEqual([e["id"] for e in session["events"]], list(range(1, len(session["events"]) + 1)))
+
+        finish = ["finish", self.session, "--outcome", "met", "--summary", "Three scans found 0x76"]
+        self.run_cli(*finish, "--evidence", str(reading["id"]), error="current goal version")
+        scans = self.run_cli(
+            "observe", self.session, "--source", "serial monitor",
+            "--text", "Three consecutive scans each returned 0x76",
+        )
+        verified = self.run_cli(*finish, "--evidence", str(reading["id"]), "--evidence", str(scans["id"]))
+        self.assertEqual(verified["goal_version"], 2)
+        self.assertEqual(verified["evidence"], [reading["id"], scans["id"]])
+
+    def test_skipping_one_action_reopens_the_work_item(self):
+        task = self.run_cli("task-add", self.session, "--owner", "human", "--text", "Check supply")
+        action = self.run_cli(*self.request, "--task", str(task["id"]))
+        self.run_cli("report", self.session, str(action["id"]), "--outcome", "skipped", "--text", "Try later")
+        session = self.run_cli("status", self.session)
+        self.assertIsNone(session["pending"])
+        self.assertEqual(session["tasks"][0]["status"], "open")
+        self.assertEqual(session["tasks"][0]["evidence"], [])
+        retry = self.run_cli(*self.request, "--task", str(task["id"]))
+        self.assertEqual(retry["task"], task["id"])
+
+    def test_legacy_session_accepts_tasks_and_preserves_pending_action(self):
+        legacy_event = {
+            "id": 1, "kind": "request", "time": "2026-12-02T12:00:00+00:00",
+            "instruction": "Read the meter", "tool": "meter", "state": "USB powered",
+            "return_format": "V", "reason": "Inspect the rail",
+        }
+        legacy = self.run_cli("status", self.session)
+        del legacy["goal_version"], legacy["tasks"]
+        legacy.update(events=[legacy_event], pending=1)
+        path = Path(self.cli[-1]) / ".hardware-debug" / "sessions.sqlite3"
+        with sqlite3.connect(path) as connection:
+            connection.execute("UPDATE sessions SET data = ? WHERE id = ?", (json.dumps(legacy), self.session))
+        connection.close()
+        session = self.run_cli("status", self.session)
+        self.assertEqual(session["tasks"], [])
+        self.assertEqual(session["goal_version"], 1)
+        report = self.run_cli("report", self.session, "1", "--outcome", "observed", "--text", "3.29 V")
+        self.assertEqual(report["goal_version"], 1)
+        self.assertNotIn("task", report)
+        self.run_cli("task-add", self.session, "--owner", "agent", "--text", "Build the scanner")
+        self.assertEqual(self.run_cli("status", self.session)["events"][0], legacy_event)
 
 
 if __name__ == "__main__":

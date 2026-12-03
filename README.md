@@ -8,7 +8,17 @@ An open-source harness for building and debugging hardware with an AI agent. **Y
 
 一个让人与 AI 一起开发硬件的开源 harness。你定方向和验收条件，AI 自己处理它能做的工作。需要在真机上接线、测量、按键或复测时，它告诉你具体怎么做。你回一句结果，AI 就能继续推进。关掉聊天，排查状态也留在项目里。
 
-## Try it
+## Run the learning loop
+
+From a clone with Python 3.10 or later, run:
+
+```sh
+python examples/bench_to_policy.py
+```
+
+The example runs four scripted ESP32 sessions through the same commands used at the bench. It records the candidate actions before any measurement, receives simulated operator feedback and retests, then learns which check to try first. A fifth session uses the promoted policy. The example rolls it back and repeats the choice. All data lives in a temporary project.
+
+## Work on a board
 
 Copy the entire [hardware-debug/](hardware-debug/) folder into `.agents/skills/` for Codex or `.claude/skills/` for Claude Code, inside your firmware project. The persistent harness uses Python 3.10+ and its standard library. Start a new session in the firmware project and use `$hardware-debug` in Codex or `/hardware-debug` in Claude Code. [Manual skill installation](https://developers.openai.com/api/reference/cli#installation)
 
@@ -25,9 +35,9 @@ Reply `0.02 V` in chat. The agent attaches that result to the pending action and
 | Part | Role |
 | --- | --- |
 | [Skill](hardware-debug/SKILL.md) | Decides when the agent can act, when it needs the person and how to turn the result into the next decision. ESP32 I²C is the first detailed playbook. |
-| [Session runtime](hardware-debug/scripts/bench.py) | Stores goal, acceptance criteria, evidence and at most one pending physical action per session in the project. Supports resuming and tracing verification to observations. |
+| [Session runtime](hardware-debug/scripts/bench.py) | Tracks the person's goal, revisions, shared tasks, pending physical action and verification evidence. Independent agent tasks can continue while an operator measures the board. |
 | [Project memory](hardware-debug/references/memory.md) | Turns useful findings into short Markdown cases for the next session. |
-| [Case replay](hardware-debug/references/replay.md) | Uses verified cases to propose and evaluate changes to future check ordering. |
+| [Decision policy and replay](hardware-debug/references/replay.md) | Records feasible actions and live policy versions. A reviewed result triggers one training, evaluation and promotion attempt. Each accepted version retains its per-case comparison and can be rolled back. |
 
 The agent runs the [bench commands](hardware-debug/references/bench-harness.md). The user can stay in chat. To inspect sessions directly from a project with the Codex layout:
 
@@ -36,7 +46,9 @@ python .agents/skills/hardware-debug/scripts/bench.py list
 python .agents/skills/hardware-debug/scripts/bench.py status SESSION_ID
 ```
 
-## Contribute a case
+## Verify and contribute
+
+Run `python -B -X utf8 -m unittest discover -s evals -v` for the regression suite. It exercises shared work, policy learning across successive versions, concurrent attempts, interruptions, session resumption and end-to-end replay. The [design and evaluation notes](docs/design.md) connect the implementation to SWE-agent, DSPy and feedback-based learning research, and describe how to measure the effect on a real board.
 
 Include the board and module revision, firmware or minimal reproduction, expected behavior, actual readings, the change, and the repeat of the original test. When proposing a new lesson, include a similar symptom with a different cause. [Replay fixtures](evals/README.md)
 

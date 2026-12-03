@@ -46,6 +46,7 @@ def add_event(session, kind, **data):
         "id": len(session["events"]) + 1,
         "time": timestamp(),
         "kind": kind,
+        "goal_version": session.get("goal_version", 1),
         **data,
     }
     session["events"].append(event)
@@ -57,6 +58,8 @@ def start(connection, args):
         "id": uuid.uuid4().hex,
         "goal": args.goal,
         "acceptance": args.accept,
+        "goal_version": 1,
+        "tasks": [],
         "setup": args.setup,
         "started": timestamp(),
         "status": "active",
@@ -77,13 +80,86 @@ def list_sessions(connection, _args):
     ]
 
 
+def check_evidence(session, evidence):
+    observed_ids = {
+        event["id"] for event in session["events"]
+        if event["kind"] == "observation"
+        or (event["kind"] == "report" and event["outcome"] == "observed")
+    }
+    if set(evidence) - observed_ids:
+        raise ValueError("Evidence must cite observations or observed human reports from this session.")
+
+
+def revise(session, args):
+    goal = args.goal or session["goal"]
+    acceptance = args.accept or session["acceptance"]
+    previous = {"goal": session["goal"], "acceptance": session["acceptance"]}
+    if (goal, acceptance) == (previous["goal"], previous["acceptance"]):
+        raise ValueError("Provide a changed --goal or --accept for this revision.")
+    check_evidence(session, args.evidence)
+    session["goal_version"] += 1
+    session.update(goal=goal, acceptance=acceptance)
+    return add_event(
+        session, "revision", origin="human", instruction=args.instruction,
+        previous=previous, goal=goal, acceptance=acceptance, evidence=args.evidence,
+    )
+
+
+def task_add(session, args):
+    event = add_event(session, "task-add", owner=args.owner, text=args.text)
+    task = {
+        "id": event["id"], "owner": args.owner, "text": args.text, "status": "open",
+        "goal_version": session["goal_version"], "evidence": [],
+    }
+    session["tasks"].append(task)
+    return task
+
+
+def get_task(session, task_id):
+    for task in session["tasks"]:
+        if task["id"] == task_id:
+            return task
+    raise ValueError(f"Unknown task {task_id} in this session.")
+
+
+def task_update(session, args):
+    task = get_task(session, args.task)
+    pending = session["pending"]
+    if pending and session["events"][pending - 1].get("task") == args.task:
+        raise ValueError("Resolve this task's pending human action before updating the task.")
+    if args.status == "done" and not args.evidence:
+        raise ValueError("A completed task requires cited observation IDs.")
+    check_evidence(session, args.evidence)
+    add_event(
+        session, "task-update", task=task["id"], previous=task["status"],
+        status=args.status, text=args.note, evidence=args.evidence,
+    )
+    task["status"] = args.status
+    task["evidence"] = list(dict.fromkeys(task["evidence"] + args.evidence))
+    return task
+
+
+def active_task(session, task_id):
+    task = get_task(session, task_id)
+    if task["status"] in ("done", "skipped"):
+        raise ValueError("Reopen this task with task-update before linking more work.")
+    task["status"] = "active"
+    return task
+
+
 def request(session, args):
     if session["pending"] is not None:
         raise ValueError(f"Human action {session['pending']} is pending. Resolve it first.")
+    if args.task is not None:
+        task = active_task(session, args.task)
+        if task["owner"] != "human":
+            raise ValueError("A physical request must link a human-owned task.")
     action = add_event(
         session, "request", instruction=args.instruction, tool=args.tool,
         state=args.state, return_format=args.expect, reason=args.why,
     )
+    if args.task is not None:
+        action["task"] = args.task
     session["pending"] = action["id"]
     return action
 
@@ -91,29 +167,45 @@ def request(session, args):
 def report(session, args):
     if session["pending"] != args.action:
         raise ValueError("That action is not pending. Use status to check the current request.")
+    request_event = session["events"][args.action - 1]
     event = add_event(
         session, "report", action=args.action, outcome=args.outcome, source="human", text=args.text,
+        goal_version=request_event.get("goal_version", 1),
     )
+    task_id = request_event.get("task")
+    if task_id is not None:
+        task = get_task(session, task_id)
+        event["task"] = task_id
+        if args.outcome == "observed":
+            task["evidence"].append(event["id"])
+        elif args.outcome == "blocked":
+            task["status"] = "blocked"
+        elif args.outcome == "skipped":
+            task["status"] = "open"
     session["pending"] = None
     return event
 
 
 def observe(session, args):
-    return add_event(session, "observation", source=args.source, text=args.text)
+    event = add_event(session, "observation", source=args.source, text=args.text)
+    if args.task is not None:
+        task = active_task(session, args.task)
+        event["task"] = args.task
+        task["evidence"].append(event["id"])
+    return event
 
 
 def finish(session, args):
     if session["pending"] is not None:
         raise ValueError("Resolve the pending human action before finishing.")
-    observed_ids = {
-        event["id"] for event in session["events"]
-        if event["kind"] == "observation"
-        or (event["kind"] == "report" and event["outcome"] == "observed")
-    }
     if args.outcome == "met" and not args.evidence:
         raise ValueError("A met goal requires cited observation IDs.")
-    if set(args.evidence) - observed_ids:
-        raise ValueError("Evidence must cite observations or observed human reports from this session.")
+    check_evidence(session, args.evidence)
+    if args.outcome == "met" and not any(
+        session["events"][event_id - 1].get("goal_version", 1) == session["goal_version"]
+        for event_id in args.evidence
+    ):
+        raise ValueError("A revised goal requires at least one observation for the current goal version.")
     session["status"] = args.outcome
     return add_event(session, "finish", outcome=args.outcome, evidence=args.evidence, text=args.summary)
 
@@ -123,6 +215,8 @@ def session_command(connection, args):
     if row is None:
         raise ValueError("Unknown session. Use list to find its ID.")
     session = json.loads(row[0])
+    session.setdefault("tasks", [])
+    session.setdefault("goal_version", 1)
     if args.command == "status":
         return session
     if session["status"] != "active":
@@ -156,8 +250,31 @@ def parser():
     command = commands.add_parser("status", help="read the full session and pending action")
     command.add_argument("session")
 
+    command = commands.add_parser("revise", help="record a human-directed change in goal or acceptance")
+    command.add_argument("session")
+    command.add_argument("--instruction", type=nonempty, required=True, help="the person's direction in their own words")
+    command.add_argument("--goal", type=nonempty)
+    command.add_argument("--accept", type=nonempty)
+    command.add_argument("--evidence", type=int, action="append", default=[], help="observation event ID")
+    command.set_defaults(handler=revise)
+
+    command = commands.add_parser("task-add", help="add a human or agent work item to the shared plan")
+    command.add_argument("session")
+    command.add_argument("--owner", choices=("human", "agent"), required=True)
+    command.add_argument("--text", type=nonempty, required=True)
+    command.set_defaults(handler=task_add)
+
+    command = commands.add_parser("task-update", help="record progress and evidence for a work item")
+    command.add_argument("session")
+    command.add_argument("task", type=int)
+    command.add_argument("--status", choices=("active", "blocked", "done", "skipped"), required=True)
+    command.add_argument("--note", type=nonempty, required=True)
+    command.add_argument("--evidence", type=int, action="append", default=[], help="observation event ID")
+    command.set_defaults(handler=task_update)
+
     command = commands.add_parser("request", help="issue one action for a person at the bench")
     command.add_argument("session")
+    command.add_argument("--task", type=int, help="human-owned work item")
     command.add_argument("--instruction", type=nonempty, required=True)
     command.add_argument("--tool", type=nonempty, required=True)
     command.add_argument("--state", type=nonempty, required=True)
@@ -174,6 +291,7 @@ def parser():
 
     command = commands.add_parser("observe", help="record evidence obtained by the agent or offered by the user")
     command.add_argument("session")
+    command.add_argument("--task", type=int, help="work item that produced this evidence")
     command.add_argument("--source", type=nonempty, required=True, help="who or what produced the evidence")
     command.add_argument("--text", type=nonempty, required=True)
     command.set_defaults(handler=observe)
