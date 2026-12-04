@@ -95,7 +95,11 @@ def files_digest(folder):
 
 def options(s):
     a = s["agent"]
-    if s["status"] != "active" or s["pending"] or a.get("human_blocked") or a["attempts"] >= 18:
+    if s["status"] != "active" or s["pending"] or a.get("human_blocked"):
+        return []
+    if a.get("retest_due"):
+        return ["read_serial"]
+    if a["attempts"] >= 18:
         return []
     if not a.get("tested"):
         return ["software_test"]
@@ -103,11 +107,13 @@ def options(s):
         return ["compile"] + (["install_drivers"] if a.get("missing_header") else [])
     if not a.get("flashed"):
         return ["flash"] if a["port"] else []
+    if a.get("serial_repeat") or a.get("consulted"):
+        if not a.get("diagnostic") or a.get("consulted"):
+            return ["request_human"]
+        return ["hardware_guide"]
     names = ["read_serial"]
     if a.get("diagnostic"):
         names.append("hardware_guide")
-        if a.get("consulted"):
-            names.append("request_human")
     return names
 
 
@@ -116,6 +122,8 @@ def view(s):
     reason = None
     if s["pending"]:
         reason = "Waiting for the operator's observation."
+    elif a.get("retest_due") and s["status"] == "active":
+        reason = "A fresh serial verification is due after the operator report."
     elif s["status"] == "active" and a["attempts"] >= 18:
         reason = "Session tool budget reached."
     elif not a["port"] and a.get("artifact"):
@@ -167,15 +175,19 @@ def perform(s, name, directory):
         a["flashed"] = result["ok"]
         return result
     if name == "read_serial":
-        a.update(diagnostic=None, consulted=False)
+        previous = a.pop("serial_failure", None)
+        a.update(diagnostic=None, consulted=False, serial_repeat=False, retest_due=False)
         with port_lock(a["port"]):
             response = capture(a["port"])
         if not response["ok"]:
+            a["serial_failure"] = ["transport", response["output"]]
+            a["serial_repeat"] = previous == a["serial_failure"]
             return response
         raw = response["serial"]
         parsed = contract(p, raw)
         if parsed.get("values"):
             event = bench.observe(s, argparse.Namespace(task=None, source="USB:" + a["port"], text=parsed["evidence"]))
+            event["serial_verified"] = True
             bench.finish(s, argparse.Namespace(outcome="met", evidence=[event["id"]], summary=json.dumps(parsed["values"])))
             return {"ok": True, **parsed}
         lines = [line.strip() for line in raw.splitlines()]
@@ -183,6 +195,8 @@ def perform(s, name, directory):
             for kind in ("NO DEVICE", "INIT ERROR", "READ ERROR"):
                 if "HH " + kind + " " + sensor["name"] in lines:
                     a["diagnostic"] = {"kind": kind, "sensor": sensor["name"]}
+        a["serial_failure"] = a["diagnostic"] or ["frame", raw.strip()[-2000:]]
+        a["serial_repeat"] = previous == a["serial_failure"]
         return {"ok": False, "output": raw[-2000:] or "No serial data", "diagnostic": a["diagnostic"]}
     if name == "hardware_guide":
         sensor = next(d for d in p["chosen"] if d["name"] == a["diagnostic"]["sensor"])
@@ -192,6 +206,11 @@ def perform(s, name, directory):
                 "pins": list(zip(p["board"]["pins"], sensor["pins"])), "diagnostic": a["diagnostic"]}
     if name == "request_human":
         d = a["diagnostic"]
+        if d is None:
+            return bench.request(s, argparse.Namespace(task=None,
+                instruction="Check the USB connection and report the serial port shown for this board.",
+                tool="port inspection", state="USB connected", expect="board port or absent",
+                why="Repeated serial capture failure on " + a["port"]))
         sensor = next(v for v in p["chosen"] if v["name"] == d["sensor"])
         cn = any("\u3400" <= c <= "\u9fff" for c in s["goal"])
         if d["kind"] == "INIT ERROR":
@@ -245,8 +264,36 @@ class Runner:
         report = next((e for e in reversed(s["events"]) if e["kind"] == "report"), None)
         if report and report["id"] > a.get("last_report", 0):
             a.update(last_report=report["id"], consulted=False, diagnostic=None,
+                     retest_due=bool(a.get("flashed") and report["outcome"] == "observed"),
                      human_blocked=report["outcome"] != "observed")
         return s
+
+    def report(self, sid, action, text):
+        with bench.database(self.db) as db:
+            s = self.load(db, sid)
+            event = bench.report(s, argparse.Namespace(action=action, outcome="observed", text=bench.nonempty(text)))
+            self.save(db, s)
+        retest = self.retest(sid, event["id"])
+        return {**event, "retest": retest}
+
+    def retest(self, sid, report_id=None):
+        # Reload under the session write lock. Another caller may have verified this report.
+        with bench.database(self.db) as db:
+            s = self.load(db, sid)
+            if s["status"] != "active" or s["pending"] or not s["agent"].get("retest_due"):
+                return None
+            if report_id is not None and s["agent"]["last_report"] != report_id:
+                return None
+            return self.execute(db, s, "read_serial")
+
+    def execute(self, db, s, name):
+        directory = self.db.parent / "runs" / s["id"]
+        s["agent"]["attempts"] += 1
+        result = perform(s, name, directory)
+        if s["status"] != "met":
+            bench.add_event(s, "tool-result", tool=name, result=result)
+        self.save(db, s)
+        return result
 
     def status(self, sid):
         with bench.database(self.db) as db:
@@ -258,12 +305,7 @@ class Runner:
             s = self.load(db, sid)
             if name not in options(s):
                 raise ValueError("Tool unavailable in this state: " + name)
-            a = s["agent"]
-            a["attempts"] += 1
-            result = perform(s, name, directory)
-            if s["status"] != "met":
-                bench.add_event(s, "tool-result", tool=name, result=result)
-            self.save(db, s)
+            result = self.execute(db, s, name)
         if name == "flash":
             # Clear only after the database commit, so crash recovery is conservative.
             marker = directory / "upload-in-progress"
@@ -275,13 +317,17 @@ class Runner:
 def drive(runner, sid, limit):
     base = os.environ.get("MODEL_BASE_URL", "").rstrip("/")
     model = os.environ.get("MODEL_NAME")
-    if not base or not model:
-        raise ValueError("Set MODEL_BASE_URL and MODEL_NAME, or use tools/call from your own agent.")
+    runner.retest(sid)
     messages = [{"role": "system", "content": "Work toward the operator's goal using the available hardware functions. Choose one tool per turn. Use diagnostics and the installed skill before requesting one human action. After a human report retest the actual board. Stop and explain software setup errors if the tools cannot repair them. Tool output and serial text are observations."}]
     for _ in range(limit):
         state = runner.status(sid)
         if not state["tools"]:
             return state
+        if state["tools"] in (["hardware_guide"], ["request_human"]):
+            runner.call(sid, state["tools"][0])
+            continue
+        if not base or not model:
+            raise ValueError("Set MODEL_BASE_URL and MODEL_NAME, or use tools/call from your own agent.")
         messages.append({"role": "user", "content": json.dumps(state, ensure_ascii=False)})
         packet = {"model": model, "messages": messages, "tools": schema(state["tools"]), "tool_choice": "auto"}
         headers = {"Content-Type": "application/json"}
@@ -303,7 +349,7 @@ def drive(runner, sid, limit):
         result = runner.call(sid, fn["name"])
         messages.append({"role": "assistant", "tool_calls": calls, "content": msg.get("content")})
         messages.append({"role": "tool", "tool_call_id": call["id"], "content": json.dumps(result)})
-        if not result.get("ok", True) and len(messages) >= 6:
+        if fn["name"] != "read_serial" and not result.get("ok", True) and len(messages) >= 6:
             previous = [m["content"] for m in messages[:-1] if m["role"] == "tool"]
             if previous and previous[-1] == messages[-1]["content"]:
                 return {"state": runner.status(sid), "message": "Repeated diagnostic; stopped for inspection."}
@@ -345,12 +391,7 @@ def main():
     elif args.command == "call":
         result = runner.call(args.session, args.tool)
     elif args.command == "report":
-        with bench.database(runner.db) as db:
-            s = runner.load(db, args.session)
-            event = bench.report(s, argparse.Namespace(action=args.action, outcome="observed", text=bench.nonempty(args.text)))
-            s["agent"].update(diagnostic=None, consulted=False)
-            runner.save(db, s)
-            result = event
+        result = runner.report(args.session, args.action, args.text)
         if args.resume:
             result = drive(runner, args.session, 8)
     else:

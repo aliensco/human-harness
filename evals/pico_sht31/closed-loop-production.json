@@ -1,0 +1,37 @@
+{
+  "mode": "simulation",
+  "controller": "agent.drive",
+  "model_calls": [
+    {
+      "query": {
+        "system": "Work toward the operator's goal using the available hardware functions. Choose one tool per turn. Use diagnostics and the installed skill before requesting one human action. After a human report retest the actual board. Stop and explain software setup errors if the tools cannot repair them. Tool output and serial text are observations.",
+        "prompt": "A Raspberry Pi Pico and SHT31 breakout should measure humidity. Expected SDA GP4, SCL GP5, 3V3 and ground. The humidity sketch built and uploaded successfully. The initial serial capture says HH NO DEVICE SHT31. Locate the fault and obtain a fresh RH sample.\n[{\"role\": \"user\", \"content\": \"{\\\"session\\\": \\\"bc2edba9c54a4866b26280b4a7cb471d\\\", \\\"goal\\\": \\\"measure humidity\\\", \\\"board\\\": \\\"Raspberry Pi Pico (RP2040)\\\", \\\"port\\\": \\\"SIMULATED-PICO\\\", \\\"status\\\": \\\"active\\\", \\\"attempts\\\": 4, \\\"reason\\\": null, \\\"pending\\\": null, \\\"last\\\": {\\\"id\\\": 4, \\\"time\\\": \\\"2026-12-04T07:04:17+00:00\\\", \\\"kind\\\": \\\"tool-result\\\", \\\"goal_version\\\": 1, \\\"tool\\\": \\\"read_serial\\\", \\\"result\\\": {\\\"ok\\\": false, \\\"output\\\": \\\"HH NO DEVICE SHT31\\\\n\\\", \\\"diagnostic\\\": {\\\"kind\\\": \\\"NO DEVICE\\\", \\\"sensor\\\": \\\"SHT31\\\"}}}, \\\"tools\\\": [\\\"read_serial\\\", \\\"hardware_guide\\\"]}\"}]\nAvailable tools: [{\"type\": \"function\", \"function\": {\"name\": \"read_serial\", \"description\": \"Collect a fresh serial sample and check every expected sensor.\", \"parameters\": {\"type\": \"object\", \"properties\": {}, \"additionalProperties\": false}}}, {\"type\": \"function\", \"function\": {\"name\": \"hardware_guide\", \"description\": \"Read the installed hardware skill, device guides and the wiring for this build.\", \"parameters\": {\"type\": \"object\", \"properties\": {}, \"additionalProperties\": false}}}]",
+        "choices": [
+          "read_serial",
+          "hardware_guide",
+          "stop"
+        ]
+      },
+      "output": "{ \"action\": \"hardware_guide\" }"
+    }
+  ],
+  "initial_capture": "HH NO DEVICE SHT31\n",
+  "new_captures": [
+    "HH SAMPLE pico\nHH SHT31 RH 51.27\nHH END\n"
+  ],
+  "interventions": [
+    {
+      "instruction": "SHT31: Disconnect USB. Trace the module's SDA wire and report the board pin. If different, move it to GP4. Reconnect USB for the retest.",
+      "observation": "Traced SDA to GP6. Now connected to GP4. USB reconnected.",
+      "automatic_retest": {
+        "ok": true,
+        "values": {
+          "humidity": 51.27
+        },
+        "evidence": "HH SAMPLE pico\nHH SHT31 RH 51.27\nHH END"
+      }
+    }
+  ],
+  "status": "met",
+  "message": null
+}

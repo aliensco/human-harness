@@ -253,6 +253,10 @@ def finish(session, args):
         for event_id in args.evidence
     ):
         raise ValueError("A revised goal requires at least one observation for the current goal version.")
+    if args.outcome == "met" and "agent" in session and not any(
+        session["events"][i - 1].get("serial_verified") for i in args.evidence
+    ):
+        raise ValueError("A tool session requires a fresh verified serial sample.")
     if args.outcome == "met" and "assembly" in session:
         revision = next((event["id"] for event in reversed(session["events"])
                          if event["kind"] == "assembly"), 0)
@@ -410,6 +414,12 @@ def main():
                     result = args.handler(connection, args)
                 else:
                     result = session_command(connection, args)
+            if args.command == "report" and args.outcome == "observed":
+                with database(path) as connection:
+                    session = session_command(connection, argparse.Namespace(command="status", session=args.session))
+                if "agent" in session:
+                    from agent import Runner
+                    result["retest"] = Runner(args.project).retest(args.session, result["id"])
     except (OSError, sqlite3.Error, ValueError) as error:
         print(f"bench: {error}", file=sys.stderr)
         return 1

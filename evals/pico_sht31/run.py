@@ -122,12 +122,11 @@ def run_arm(model, directory, harness):
                 if action == "request_human":
                     pin = re.search(r"module's (\w+) wire", result["instruction"])[1]
                     observation = board.trace(pin)
-                    with bench.database(runner.db) as db:
-                        state = runner.load(db, sid)
-                        bench.report(state, argparse.Namespace(action=state["pending"], outcome="observed", text=observation))
-                        runner.save(db, state)
+                    report = runner.report(sid, result["id"], observation)
                     actor, physical = "operator", True
-                    observation = [result["instruction"], observation]
+                    observation = [result["instruction"], observation, {"automatic_retest": report["retest"]}]
+                    if report["retest"].get("values"):
+                        sample = captures[-1]
                 elif action == "hardware_guide":
                     observation = {k: result[k] for k in ("pins", "diagnostic", "device")}
                 else:

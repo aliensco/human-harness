@@ -63,6 +63,30 @@ class AgentTest(unittest.TestCase):
                 s = self.runner.load(db, self.sid)
                 self.assertEqual(s["events"][final["last"]["evidence"][0]-1]["source"], "USB:test-port")
 
+    def test_repeated_diagnostic_changes_tools_and_report_requires_complete_frame(self):
+        self.original = agent.run_cmd
+        error = {"ok": True, "serial": "HH NO DEVICE SHT31"}
+        partial = {"ok": True, "serial": "HH SAMPLE pico\nHH SHT31 RH 51.27\n"}
+        with patch.object(agent, "run_cmd", side_effect=self.compile_upload), \
+                patch.object(agent, "capture", side_effect=[error, error, partial]) as capture:
+            for tool in ("software_test", "compile", "flash", "read_serial", "read_serial"):
+                self.runner.call(self.sid, tool)
+            reopened = agent.Runner(self.runner.project)
+            self.assertEqual(reopened.status(self.sid)["tools"], ["hardware_guide"])
+            with self.assertRaises(ValueError):
+                reopened.call(self.sid, "read_serial")
+            reopened.call(self.sid, "hardware_guide")
+            action = reopened.call(self.sid, "request_human")
+            report = reopened.report(self.sid, action["id"], "Fixed the wire.")
+            self.assertFalse(report["retest"]["ok"])
+            self.assertEqual(reopened.status(self.sid)["status"], "active")
+            self.assertIsNone(reopened.retest(self.sid))
+            self.assertEqual(capture.call_count, 3)
+            with bench.database(reopened.db) as db:
+                state = reopened.load(db, self.sid)
+                with self.assertRaisesRegex(ValueError, "verified serial"):
+                    bench.finish(state, argparse.Namespace(outcome="met", evidence=[report["id"]], summary="fixed"))
+
     def test_changed_binary_rejects_flash(self):
         self.original = agent.run_cmd
         with patch.object(agent, "run_cmd", side_effect=self.compile_upload):

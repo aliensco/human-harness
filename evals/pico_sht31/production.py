@@ -62,10 +62,10 @@ def trial(model, directory):
             pin = re.search(r"module's (\w+) wire", pending["instruction"])[1]
             observation = fixture.trace(pin)
             interventions.append(dict(instruction=pending["instruction"], observation=observation))
-            with bench.database(runner.db) as db:
-                session = runner.load(db, sid)
-                bench.report(session, argparse.Namespace(action=session["pending"], outcome="observed", text=observation))
-                runner.save(db, session)
+            report = runner.report(sid, pending["id"], observation)
+            interventions[-1]["automatic_retest"] = report["retest"]
+            if runner.status(sid)["status"] == "met":
+                break
     return dict(mode="simulation", controller="agent.drive", model_calls=calls,
                 initial_capture=frames[0], new_captures=frames[1:], interventions=interventions,
                 status=runner.status(sid)["status"], message=outcome.get("message"))

@@ -37,6 +37,9 @@ python hardware-debug/scripts/agent.py status SESSION
 python hardware-debug/scripts/agent.py report SESSION ACTION "SDA was on GP5. Moved to GP4 and reconnected USB." --resume
 ```
 
+An observed operator report triggers one fresh serial capture even without `--resume`. A complete frame for the selected board and sensors closes the session. An incomplete or failed capture leaves it active. Two consecutive matching device diagnostics switch the runner to the wiring guide and a specific bench check. Repeated transport or unrecognized frame failures prompt a serial connection check.
+
+
 Replace SESSION and ACTION with the returned IDs. To use the exported goal and inventory, start with `start --plan-file harness-project.json --port COM7`. Use `--project PATH` **before** the subcommand to use an existing firmware workspace. An external agent can request schemas with `tools SESSION` and dispatch calls with `call SESSION TOOL`; in that mode the caller supplies its own model loop. Use `bench.py --project PATH status SESSION` for the full evidence history.
 
 ## Loop behavior · 闭环规则
