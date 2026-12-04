@@ -1,7 +1,22 @@
 # Competing hardware loops on the Pico fixture
 
+## Results on 25 blinded simulated installations
+
+| Setup (25 cases each) | Correct class with evidence | Fresh RH frame | Physical visits | Operator requests |
+| --- | ---: | ---: | ---: | ---: |
+| Qwen via operator | 3 | 3 | 120 | 267 |
+| Qwen + Human Harness | 9 | 20 | 54 | 54 |
+| Qwen + community Arduino MCP + operator | 5 | 5 | 0 | 0 |
+| Fixed procedure + same MCP + operator (no model) | 25 | 25 | 34 | 54 |
+
+The external model selected the serial snapshot for all 245 actions. It verified all five healthy controls immediately and exhausted the budget in the 20 fault trials without requesting a wire inspection. Human Harness recovered 15 of 20 fault trials plus all five controls, but classified only four of the original faults correctly. All five fixed-address mismatches remained unresolved. The fixed procedure recovered and classified every case and used 20 fewer physical visits than Human Harness. Both required 54 total operator requests: the fixed procedure spent 20 of those on operator-assisted address scans. These outcomes depend on the chosen model, the exposed menus and this intentionally narrow fault distribution. There were zero physical trials here.
+
+[New external model traces](arduino-mcp-result.json) · [Fixed-procedure traces](arduino-mcp-control.json) · [Original paired traces](suite-result.json)
+
 ## What was compared
 
+- **Circuit-Sensei** directly overlaps the human-at-the-bench goal: it receives a goal and inventory, shows breadboard placements, checks them visually and then runs an Arduino measurement. We ran its published LED CLI demo with `--mock --auto-demo` at revision 48d7d38. It advanced through placement checks, reported PASS with simulated D9 sense voltage 1.92 V, and returned to IDLE. The run used its mock camera, model and Arduino. It did not use our Qwen model and is excluded from the Pico table. [Upstream source and demo command](https://github.com/SeunghoCuber/CircuitSensei/tree/48d7d3804debf4963708c0aae770130dc8fbe001)
+- **Research precedent.** A CHI 2024 extended abstract evaluated model-written embedded programs on a physical testbench and investigated human–model debugging, including an I²C sensor address scan. [Research paper](https://doi.org/10.1145/3613905.3650764)
 - **Boardex** is a close system-level peer. Its agent plans a bring-up, builds and flashes, can drive a logic analyzer, and associates checks with capture artifacts. We inspected its public Nucleo-F303RE/BMP180 recording: the serial artifact includes a temperature of 31.9 °C and pressure of 91754 Pa. Of 186 events, two checks were recorded as passing and the terminal event was `run.failed` at the 40-turn limit. That is evidence from the authors' physical bench. We did not measure Boardex on our Pico suite. [Project](https://github.com/ankayca/boardex) · [Pinned event stream and artifacts](https://github.com/ankayca/boardex/tree/ca12fea6bbd3b286a178142dfa9db4b9bc83cfc9/records/bmp180-run)
 - **Firment** supplies build, flash, debug probe, serial and logic-analyzer tools. Its published HIL benchmark includes hardware measurements and distinguishes executed cases from six unrun cases (eight of fourteen ran). Those targets and scoring weights differ from our Pico installation checks. [Upstream benchmark](https://github.com/MoRiv447/Firment#-benchmark--2026-10)
 - **Agentic HIL** connects coding agents to a permissioned bench and uses test plans to check hardware responses. The project demonstrates a passing run and a deliberately wrong expectation on a real board, with attached evidence. [Board workflow and reports](https://agentic-hil.github.io/docs/use-cases/develop-on-your-board/)

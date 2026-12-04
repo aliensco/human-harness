@@ -83,7 +83,7 @@ def render(data, zh):
             + '</tr></thead><tbody>' + ''.join(rows) + f'</tbody></table></div><p>{finding}</p><p class="score-note">{note}</p>'
             + f'<h3>{tr("Inspect each setup", "逐例查看")}</h3>' + ''.join(details)
             + f'<p class="score-links"><a href="{REPO}/SUITE.md">{tr("Protocol & reproduction", "协议与复现")}</a>'
-            + f' · <a href="{REPO}/suite-result.json">{tr("Raw model traces", "原始模型记录")}</a></p></section>')
+            + f' · <a href="{REPO}/EXTERNAL.md">{tr("External comparison", "外部项目对照")}</a> · <a href="{REPO}/suite-result.json">{tr("Raw model traces", "原始模型记录")}</a></p></section>')
 
 
 def main():

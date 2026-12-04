@@ -87,6 +87,7 @@ def main():
     with ExitStack() as stack:
         temp = Path(stack.enter_context(tempfile.TemporaryDirectory()))
         mcp = SerialMCP(repo / "build/index.js", temp)
+        stack.callback(mcp.process.wait)
         stack.callback(mcp.process.kill)
         results["upstream"] = mcp.init()
         results["smoke"] = dict(serial=mcp.read(Board(cases()[0])), preflight=mcp.preflight())
