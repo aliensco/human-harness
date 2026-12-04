@@ -27,6 +27,7 @@
     return;
   }
   const indexed = new Map(parts.map(p=>[p.id,p]));
+  let showConnections;
   let components = [], links = [], page = 0, hostFilter = '', pendingClient = null;
   try {
     const stored = JSON.parse(localStorage.getItem(storeKey));
@@ -111,6 +112,11 @@
   }
   function detail(p, preferred){
     const body=byId('part-detail');body.replaceChildren(node('small',catLabel(p.category)),node('h3',p.id));
+    if(showConnections){
+      for(const [buses,host,label] of [[p.client,false,tr('Map matching controllers','图示匹配的控制器')],[p.host,true,tr('Map matching peripherals','图示匹配的外设')]]){
+        if(buses.length)body.append(action(label,()=>{dialog.close();showConnections(p,host)}));
+      }
+    }
     if(p.host.length)body.append(node('p',tr('Controller buses: ','提供的总线：')+p.host.join(', ').toUpperCase()));
     for(const bus of p.client){
       body.append(action(tr('Browse controllers for ','查找匹配控制器 · ')+bus.toUpperCase(),()=>{
@@ -143,4 +149,6 @@
     a.download='assembly.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);
   };
   render();tree();
+  const {mountConnections}=await import(new URL('connections.mjs',asset));
+  showConnections=mountConnections(parts,detail,tr);
 })().catch(console.error);

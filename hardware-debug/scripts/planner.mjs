@@ -109,3 +109,5 @@ export function inspect(p,text){
   }
   return result;
 }
+
+export function guidedProfiles(){return {boards, sensors:devices};}
