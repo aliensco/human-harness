@@ -36,6 +36,18 @@ class BenchTest(unittest.TestCase):
         return json.loads(result.stdout)
 
     def test_handoff_requires_verification_and_target_earns_its_own_result(self):
+        plan = {"format":"human-harness/assembly/v1", "board":"ESP32 rev 1",
+                "nodes":[{"key":"controller","device":"espressif,esp32-i2c","parent":"","bus":""},
+                         {"key":"sensor","device":"bosch,bme280","parent":"controller","bus":"i2c"}],
+                "links":[{"from":"@board","to":"sensor","kind":"power","detail":"J1 3V3 to VIN"}]}
+        manifest = Path(self.cli[-1]) / "assembly.json"
+        manifest.write_text(json.dumps(plan), encoding="utf8")
+        self.assertEqual(self.run_cli("assemble", self.session, "--file", str(manifest)), plan)
+        plan["nodes"][1]["bus"] = "spi"
+        manifest.write_text(json.dumps(plan), encoding="utf8")
+        self.run_cli("assemble", self.session, "--file", str(manifest), error="No matching binding")
+        plan["nodes"][1]["bus"] = "i2c"
+        self.assertEqual(self.run_cli("status", self.session)["assembly"], plan)
         export = ["handoff", self.session, "--board", "ESP32 rev 1", "--firmware", "fw@abc",
                   "--wiring", "SDA=18 SCL=19", "--config", "0x76"]
         self.run_cli(*export, error="Verify the source board")
@@ -49,6 +61,7 @@ class BenchTest(unittest.TestCase):
             self.cli[-1] = target
             deploy = ["deploy", "--recipe", str(file), "--unit", "balcony-02"]
             unit = self.run_cli(*deploy)
+            self.assertEqual(unit["assembly"], plan)
             self.assertEqual(unit["events"], [])
             self.assertEqual(unit["status"], "active")
             self.assertEqual(unit["deployment"]["recipe"]["source"], self.session)

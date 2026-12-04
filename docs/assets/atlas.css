@@ -1,0 +1,21 @@
+.atlas{padding:clamp(40px,5vw,72px) 0;background:#edf1e6;border-block:1px solid #bac9b8;color:#19372b}
+.atlas h2{font-size:clamp(32px,4vw,54px);line-height:1.08;letter-spacing:-.055em;margin:12px 0}
+.atlas-intro{max-width:64ch;color:#4a6050;margin:0 0 24px}
+.atlas-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,.85fr);gap:24px;align-items:start}
+.atlas input,.atlas select,.atlas button{font:inherit;border:1px solid #a7bba9;border-radius:7px;padding:9px 12px;color:#183b2a;background:#fff}
+.atlas button:enabled:hover{border-color:#3c7354;background:#eff9df}.atlas button:disabled{opacity:.5;cursor:default}
+.atlas-controls,.pager,.atlas-meta{display:flex;gap:10px;align-items:center}.atlas-controls input{min-width:0;flex:1}.atlas-controls select{max-width:48%}
+.atlas-meta{font:13px/1.5 monospace;margin:12px 0;min-height:24px}.atlas-meta button{padding:2px 8px}
+#part-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.atlas .device-card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;padding:16px;min-height:114px;border-color:#c6d3c2;border-top:3px solid #59896c}
+.device-card small{font:12px/1.4 monospace;letter-spacing:.04em}.device-card b,.tree-row b{overflow-wrap:anywhere}.device-card span{color:#52715c;font-size:13px;margin-top:auto}.pager{margin-top:14px;justify-content:space-between}.pager span{font:14px monospace}
+.assembly{border-radius:14px;background:#17372c;color:#ecf5e7;padding:22px}.assembly .kicker{color:#afcf99}.assembly h3{margin:3px 0 12px;font-size:24px}.assembly label,.assembly small{font-size:14px;color:#d0e0cf}.assembly input{display:block;width:100%;margin-top:6px}.assembly p{font-size:14px;color:#d5e1d3}.tree-row{border-top:1px solid #496654;padding:10px 0;margin-top:8px}.tree-row>*{display:block}.tree-row small{overflow-wrap:anywhere}.tree-row button{font-size:12px;padding:2px 8px;margin-top:5px}
+.atlas dialog{width:min(480px,92%);color:#18382c;border:1px solid #849e85;border-radius:14px;padding:24px;box-shadow:0 18px 56px #132e2840}.atlas dialog::backdrop{background:#11291fc9}.atlas dialog form{float:right}.atlas dialog h3{font-size:24px;overflow-wrap:anywhere;margin:10px 0}.atlas dialog a,.atlas dialog label{display:block;margin:13px 0}.atlas dialog a{text-decoration:underline}.atlas dialog select{display:block;max-width:100%;margin-top:5px}.atlas dialog button{margin:3px}.atlas .atlas-note{font-size:13px}
+@media(max-width:860px){.atlas-layout{grid-template-columns:1fr}#part-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){header nav a.atlas-nav{display:inline}header nav a[href="#bench"]{display:none}}
+.device-card{position:relative;overflow:hidden}
+.device-card::after{content:"";position:absolute;right:10px;top:12px;width:10px;height:10px;border:2px solid #84a285;border-radius:2px;box-shadow:inset 0 0 0 2px white;background:#779a79}
+.device-card small{padding-right:16px}
+.assembly .tree-row{position:relative;padding-left:15px;border-left:1px solid #638268}
+.assembly .tree-row::before{content:"";position:absolute;left:-4px;top:15px;background:#c4ee98;width:7px;height:7px;border-radius:50%}
+#part-detail label input{display:block;width:100%;margin-top:6px}

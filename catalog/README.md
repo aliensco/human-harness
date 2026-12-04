@@ -2,7 +2,7 @@
 
 1,590 device-compatible skills across 30 categories, indexed from the [Zephyr v4.2.0 source tree](https://github.com/zephyrproject-rtos/zephyr/tree/v4.2.0/dts/bindings). Each folder is one installable Agent Skill. Multiple bus variants of one compatible share a folder. Counts include external components and on-chip controllers. Bench checks are proposed procedures; physical validation depends on the board.
 
-按型号搜索，或进入类别目录。将选中器件的文件夹复制到固件项目的 `.agents/skills/`（Codex）或 `.claude/skills/`（Claude Code），再从新会话调用文件夹同名 Skill。
+安装 Human Harness 后即可离线使用整个器件库。[打开硬件目录](https://aliensco.github.io/human-harness/zh/#hardware)，将主板、控制器与外设组合成一个项目，并把组合导入会话。单独的器件文件夹也可供阅读。
 
 - [adc](./adc/README.md) · 94
 - [audio](./audio/README.md) · 13

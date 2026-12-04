@@ -138,7 +138,7 @@ def build(archive, out):
             "\n".join(f"- [{name}]({slug}/SKILL.md)" for name, slug in entries)+"\n", encoding="utf8")
     total = sum(map(len, groups.values()))
     (out/"README.md").write_text(f"# Hardware skills catalog\n\n{total:,} device-compatible skills across {len(groups)} categories, indexed from the [Zephyr {VERSION} source tree](https://github.com/zephyrproject-rtos/zephyr/tree/{VERSION}/dts/bindings). Each folder is one installable Agent Skill. Multiple bus variants of one compatible share a folder. Counts include external components and on-chip controllers. Bench checks are proposed procedures; physical validation depends on the board.\n\n"
-        "按型号搜索，或进入类别目录。将选中器件的文件夹复制到固件项目的 `.agents/skills/`（Codex）或 `.claude/skills/`（Claude Code），再从新会话调用文件夹同名 Skill。\n\n"
+        "安装 Human Harness 后即可离线使用整个器件库。[打开硬件目录](https://aliensco.github.io/human-harness/zh/#hardware)，将主板、控制器与外设组合成一个项目，并把组合导入会话。单独的器件文件夹也可供阅读。\n\n"
         + "\n".join(f"- [{cat}](./{cat}/README.md) · {len(groups[cat])}" for cat in sorted(groups))
         + "\n\nRegeneration requires Python and PyYAML. Download the [versioned source archive](https://codeload.github.com/zephyrproject-rtos/zephyr/tar.gz/refs/tags/v4.2.0), then run `python tools/build_hardware_catalog.py ARCHIVE --out EMPTY_DIRECTORY`. The generator extracts compatible identifiers, file references, directly declared properties and driver symbols. Refer to the linked binding for inherited constraints and to the board and component manuals for electrical ratings. Upstream source licensing is documented [here](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/LICENSE).\n",encoding="utf8")
     print(total, "skills;",len(groups),"categories", "sensor:",len(groups["sensor"]))

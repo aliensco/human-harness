@@ -6,7 +6,7 @@ Human Harness helps you bring up your first hardware project and reproduce it on
 
 ## Find your hardware
 
-Browse [the device skills catalog](catalog/README.md) for 1,590 Zephyr hardware skills across 30 categories. Start with [sensors](catalog/sensor/README.md), [displays](catalog/display/README.md), [power regulators](catalog/regulator/README.md) or [stepper controllers](catalog/stepper/README.md). Copy the matching device skill into your project alongside Human Harness.
+Install Human Harness once. Its offline library includes all **1,590 device guides**. Use the [hardware atlas](https://aliensco.github.io/human-harness/#hardware) to find a peripheral, match a controller, name your board and record its physical connections. Export the assembly into your firmware project and ask the agent to bring up the connected devices together. [Assembly workflow](hardware-debug/references/assembly.md) · [Browse source guides](catalog/README.md)
 
 ## Try one measurement
 

@@ -5,6 +5,7 @@ import json
 import sqlite3
 import sys
 import uuid
+import device_library
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
@@ -68,6 +69,8 @@ def start(connection, args, *, identifier=None, deployment=None):
     }
     if deployment:
         session["deployment"] = deployment
+        if "assembly" in deployment["recipe"]:
+            session["assembly"] = deployment["recipe"]["assembly"]
     connection.execute(
         "INSERT INTO sessions VALUES (?, ?)", (session["id"], json.dumps(session))
     )
@@ -80,6 +83,7 @@ def handoff(connection, args):
         raise ValueError("Verify the source board before exporting its handoff.")
     finish_event = source["events"][-1]
     return {
+        **({"assembly": source["assembly"]} if "assembly" in source else {}),
         "format": "human-harness/board-handoff/v1",
         "source": source["id"],
         "goal": source["goal"],
@@ -101,6 +105,8 @@ def deploy(connection, args):
     if any(not isinstance(recipe.get(field), str) or not recipe[field].strip() for field in fields):
         raise ValueError("The handoff is missing required board or verification details.")
     deployment = {"unit": args.unit, "recipe": {field: recipe[field] for field in fields}}
+    if "assembly" in recipe:
+        deployment["recipe"]["assembly"] = device_library.validate(recipe["assembly"])
     key = json.dumps([recipe["source"], args.unit])
     identifier = uuid.uuid5(uuid.NAMESPACE_URL, key).hex
     existing = connection.execute("SELECT data FROM sessions WHERE id = ?", (identifier,)).fetchone()
@@ -247,6 +253,13 @@ def finish(session, args):
         for event_id in args.evidence
     ):
         raise ValueError("A revised goal requires at least one observation for the current goal version.")
+    if args.outcome == "met" and "assembly" in session:
+        revision = next((event["id"] for event in reversed(session["events"])
+                         if event["kind"] == "assembly"), 0)
+        evidence = (session["events"][i - 1] for i in args.evidence)
+        if not any(e.get("action", e["id"]) > revision and e.get("goal_version", 1) == session["goal_version"]
+                   for e in evidence):
+            raise ValueError("Verify the current assembly after its latest change.")
     session["status"] = args.outcome
     return add_event(session, "finish", outcome=args.outcome, evidence=args.evidence, text=args.summary)
 
@@ -276,10 +289,27 @@ def nonempty(value):
     return value
 
 
+def assemble(session, args):
+    with args.file.open(encoding="utf-8-sig") as stream:
+        plan = device_library.validate(json.load(stream))
+    if session.get("assembly") != plan:
+        add_event(session, "assembly", assembly=plan)
+        session["assembly"] = plan
+    return plan
+
+
 def parser():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--project", type=Path, default=Path.cwd(), help="firmware project root")
     commands = cli.add_subparsers(dest="command", required=True)
+    command = commands.add_parser("find-device", help="search the bundled device library")
+    command.add_argument("query", type=nonempty)
+    command = commands.add_parser("device-guide", help="read a device guide from the bundled library")
+    command.add_argument("device")
+    command = commands.add_parser("assemble", help="attach a board assembly to the active session")
+    command.add_argument("session")
+    command.add_argument("--file", type=Path, required=True)
+    command.set_defaults(handler=assemble)
 
     command = commands.add_parser("start", help="record the human's goal and acceptance check")
     command.add_argument("--goal", type=nonempty, required=True)
@@ -361,7 +391,12 @@ def main():
     args = parser().parse_args()
     path = args.project.resolve() / ".hardware-debug" / "sessions.sqlite3"
     try:
-        if args.command == "list" and not path.is_file():
+        if args.command == "device-guide":
+            sys.stdout.buffer.write(device_library.guide(args.device).encode("utf8"))
+            return 0
+        if args.command == "find-device":
+            result = device_library.search(args.query)
+        elif args.command == "list" and not path.is_file():
             result = []
         else:
             with database(path, create=args.command in ("start", "deploy")) as connection:

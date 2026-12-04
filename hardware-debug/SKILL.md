@@ -11,6 +11,8 @@ For hands-on work in a project, use [the bench harness](references/bench-harness
 
 ## Work the bench loop
 
+For a multi-device project, use the [assembly workflow](references/assembly.md). Import a supplied assembly or build it from the actual BOM, board revision, firmware and wiring evidence. Use the built-in device library for the controller and its peripherals. Trace failures along their recorded bus, supply or signal relationships, then verify the application end to end.
+
 1. Inspect available code, board docs, wiring descriptions, photos and logs. Look for relevant earlier observations in `.hardware-debug/cases/` before asking the user to repeat work. Establish the exact symptom and what was actually run. Ask for a missing detail only when it changes the next action.
 2. Prefer a direct discrepancy in current evidence. Where several checks are plausible, run the [local decision policy](references/replay.md) before acting. Give it the facts already known and only the actions feasible now. Use [ESP32 I²C](references/esp32-i2c.md) for missing devices or scanner errors. Treat prior cases as hints tied to the original board/revision, wiring and firmware.
 3. Use available project tools to advance the work. When a physical step is needed, record the request in the harness and give the user the visible pin labels or confirmed endpoints, tool/mode, powered state and reading to report. Lead with the action. Give one brief reason and what a materially different result would change. If the user lacks an instrument, try an available tool or a controlled substitution. Keep any necessary precaution beside the relevant step.
