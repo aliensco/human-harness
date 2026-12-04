@@ -26,3 +26,6 @@ header nav a:hover,.plate-credit a:hover{color:var(--rust)}
 @media(max-width:740px){header{display:grid;grid-template-columns:repeat(4,max-content) 1fr;gap:10px clamp(10px,3.5vw,20px)}header .brand{grid-row:1;grid-column:1/5}header nav{display:contents}header nav a[href]{display:block;grid-row:2;font-size:.8rem}header nav a.language{grid-row:1;grid-column:5;justify-self:end;align-self:center}header nav a[href="#start"]{display:none}}
 
 header .brand .mark{display:none}
+
+header .brand{gap:6px}header .brand img{display:block;flex:none;object-fit:contain}
+@media(max-width:740px){header .brand img{width:30px;height:30px}}
