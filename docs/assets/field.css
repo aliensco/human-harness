@@ -1,7 +1,7 @@
 :root{--paper:#fbfaf6;--ink:#242520;--rust:#a13d22;--rule:#ccc9bf;--serif:"Baskervville",Georgia,"Times New Roman","Songti SC","Noto Serif CJK SC",SimSun,serif}
 body{background:var(--paper);color:var(--ink)}
 header,main.field,footer,.wrap{width:min(1220px,90%)}header{padding:21px 0 17px;border-bottom:1px solid var(--ink)}
-header .brand{color:var(--ink);letter-spacing:-.055em}.brand .mark{background:#272922;border-radius:2px;color:#f6eac9}
+header .brand{color:var(--ink);letter-spacing:-.055em}
 header nav{color:var(--ink);font-size:.9rem}header nav .language{border:0;border-left:1px solid var(--rule);border-radius:0;padding:0 0 0 14px;color:var(--ink)}
 header nav a:hover,.plate-credit a:hover{color:var(--rust)}
 .field{padding:clamp(32px,4.2vw,68px) 0 30px}
@@ -24,3 +24,5 @@ header nav a:hover,.plate-credit a:hover{color:var(--rust)}
 @media(max-width:740px){header,main.field,footer,.wrap{width:92%}header{align-items:center;padding:12px 0}.opening{grid-template-columns:1fr;gap:15px}.opening h1{font-size:clamp(2.7rem,8.9vw,4rem)}.opening-note p{max-width:52ch}.specimen{grid-template-columns:1fr}.specimen-notes{grid-row:2;padding:15px 18px;display:grid;grid-template-columns:1fr auto;column-gap:15px;align-items:center}.specimen-notes h2{font-size:1.65rem;margin:.2rem 0}.inspect-buttons{align-self:center}.plate{border:0;border-bottom:1px solid var(--rule);padding:12px 4% 19px}.plate-photo{width:92%}#part-caption{min-height:2.9em;margin:.6rem 0 0}.tour{justify-self:end}.field{padding-bottom:20px}.plate-credit{font-size:.62rem}.opening-note p{margin-bottom:.7rem}}
 @media(prefers-reduced-motion:reduce){.plate-photo{animation:none}.locator,.field-action span{transition:none}.field-action:hover span{transform:none}}
 @media(max-width:740px){header{display:grid;grid-template-columns:repeat(4,max-content) 1fr;gap:10px clamp(10px,3.5vw,20px)}header .brand{grid-row:1;grid-column:1/5}header nav{display:contents}header nav a[href]{display:block;grid-row:2;font-size:.8rem}header nav a.language{grid-row:1;grid-column:5;justify-self:end;align-self:center}header nav a[href="#start"]{display:none}}
+
+header .brand .mark{display:none}
