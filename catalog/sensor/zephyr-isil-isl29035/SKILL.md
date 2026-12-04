@@ -1,0 +1,30 @@
+---
+name: zephyr-isil-isl29035
+description: "Bring up or diagnose isil,isl29035 (sensor) in Zephyr v4.2.0 using its binding, firmware configuration and bench evidence. 用于此 compatible 的板级联调。"
+---
+
+# isil,isl29035
+
+适用于 Zephyr v4.2.0 项目；先从 BOM、芯片丝印或板卡文档确认器件。保存板卡版本、固件版本、接线与用户验收条件。
+
+## 匹配板级配置
+
+在当前构建的 `zephyr/zephyr.dts` 搜索 `isil,isl29035`，核对实际实例、父节点及启用状态。若存在不同总线版本，按电路连接选择对应定义。
+
+- [核对 isil,isl29035.yaml](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/dts/bindings/sensor/isil%2Cisl29035.yaml)
+  继承定义：`sensor-device.yaml`、`i2c-device.yaml`。
+  - `int-gpios`：phandle-array。
+
+## 检查固件路径
+
+在对应源码定位 `DT_DRV_COMPAT isil_isl29035`，追踪初始化返回值和首次事务。
+- [isl29035.c](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/sensor/renesas/isl29035/isl29035.c)
+- [isl29035_trigger.c](https://github.com/zephyrproject-rtos/zephyr/blob/v4.2.0/drivers/sensor/renesas/isl29035/isl29035_trigger.c)
+
+## 真机首测与复验
+
+采集带时间戳和单位的原始样本，再施加一个可重复的温和输入变化。
+
+读数响应方向与输入相符，恢复基准后能再次获得新样本。
+
+把测点、单位、返回码和实测结果写入当前会话。改变一个相关变量，再重复同一验收动作；若未达到目标，保留原始观察和待查项。

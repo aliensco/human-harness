@@ -1,0 +1,18 @@
+# i2s · 16 skills
+
+- [ambiq,i2s](zephyr-ambiq-i2s/SKILL.md)
+- [espressif,esp32-i2s](zephyr-espressif-esp32-i2s/SKILL.md)
+- [intel,cavs-i2s](zephyr-intel-cavs-i2s/SKILL.md)
+- [intel,ssp](zephyr-intel-ssp/SKILL.md)
+- [intel,ssp-dai](zephyr-intel-ssp-dai/SKILL.md)
+- [intel,ssp-sspbase](zephyr-intel-ssp-sspbase/SKILL.md)
+- [litex,i2s](zephyr-litex-i2s/SKILL.md)
+- [nordic,nrf-i2s](zephyr-nordic-nrf-i2s/SKILL.md)
+- [nordic,nrf-tdm](zephyr-nordic-nrf-tdm/SKILL.md)
+- [nxp,lpc-i2s](zephyr-nxp-lpc-i2s/SKILL.md)
+- [nxp,mcux-i2s](zephyr-nxp-mcux-i2s/SKILL.md)
+- [renesas,ra-i2s-ssie](zephyr-renesas-ra-i2s-ssie/SKILL.md)
+- [silabs,siwx91x-i2s](zephyr-silabs-siwx91x-i2s/SKILL.md)
+- [st,stm32-i2s](zephyr-st-stm32-i2s/SKILL.md)
+- [st,stm32-sai](zephyr-st-stm32-sai/SKILL.md)
+- [st,stm32h7-i2s](zephyr-st-stm32h7-i2s/SKILL.md)

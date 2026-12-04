@@ -4,6 +4,10 @@
 
 Human Harness helps you bring up your first hardware project and reproduce it on a second board. You choose what success looks like. Your coding agent handles the firmware and logs, then asks for a specific physical check when it needs your hands.
 
+## Find your hardware
+
+Browse [the device skills catalog](catalog/README.md) for 1,590 Zephyr hardware skills across 30 categories. Start with [sensors](catalog/sensor/README.md), [displays](catalog/display/README.md), [power regulators](catalog/regulator/README.md) or [stepper controllers](catalog/stepper/README.md). Copy the matching device skill into your project alongside Human Harness.
+
 ## Try one measurement
 
 An ESP32 scanner finds no sensor. The firmware pins match the wiring. The agent asks you to measure the supply **at the module**. You reply `0.04 V`. That reading stays attached to the request, so the next check follows the supply path. A repeat scan provides the evidence to close the case.

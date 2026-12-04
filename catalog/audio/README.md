@@ -1,0 +1,15 @@
+# audio · 13 skills
+
+- [ambiq,pdm](zephyr-ambiq-pdm/SKILL.md)
+- [cirrus,cs43l22](zephyr-cirrus-cs43l22/SKILL.md)
+- [intel,adsp-mic-privacy](zephyr-intel-adsp-mic-privacy/SKILL.md)
+- [maxim,max98091](zephyr-maxim-max98091/SKILL.md)
+- [nordic,nrf-pdm](zephyr-nordic-nrf-pdm/SKILL.md)
+- [nxp,dmic](zephyr-nxp-dmic/SKILL.md)
+- [st,mpxxdtyy](zephyr-st-mpxxdtyy/SKILL.md)
+- [ti,pcm1681](zephyr-ti-pcm1681/SKILL.md)
+- [ti,tas6422dac](zephyr-ti-tas6422dac/SKILL.md)
+- [ti,tlv320aic3110](zephyr-ti-tlv320aic3110/SKILL.md)
+- [ti,tlv320dac](zephyr-ti-tlv320dac/SKILL.md)
+- [wolfson,wm8904](zephyr-wolfson-wm8904/SKILL.md)
+- [wolfson,wm8962](zephyr-wolfson-wm8962/SKILL.md)
