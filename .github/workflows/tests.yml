@@ -6,6 +6,26 @@ permissions:
   contents: read
 
 jobs:
+  temperature-firmware:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - run: pipx install platformio
+      - name: Compile the downloadable sketch for the ESP32
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/thermometer/src"
+          cp docs/assets/balcony_temperature/balcony_temperature.ino "$RUNNER_TEMP/thermometer/src/"
+          cd "$RUNNER_TEMP/thermometer"
+          cat > platformio.ini <<'EOF'
+          [env:esp32]
+          platform = espressif32@6.10.0
+          board = esp32dev
+          framework = arduino
+          lib_deps = adafruit/Adafruit BME280 Library@2.3.0
+          EOF
+          pio run
   test:
     strategy:
       fail-fast: false
