@@ -11,6 +11,8 @@ For hands-on work in a project, use [the bench harness](references/bench-harness
 
 ## Work the bench loop
 
+For a goal with an inventory, use `python scripts/bench.py plan-goal "<goal>" --inventory "<boards and sensors>"` (Node.js 22+). This uses the homepage planner. Check missing parts and exact models with the operator, use the returned assembly and sketch together, and verify a complete serial sample covering all requested readings.
+
 For a balcony or room air temperature goal, run `python scripts/bench.py plan-goal "<user goal>"` from this skill. Check the proposed board and breakout against the user's hardware, attach the returned assembly to their session, and use the included Arduino sketch. Guide wiring with USB unplugged, then upload and capture serial at 115200 baud. Record the sensor identification and temperature together with their source. A simulated example is practice. A physical acceptance check requires a reading from the user's board.
 
 For a multi-device project, use the [assembly workflow](references/assembly.md). Import a supplied assembly or build it from the actual BOM, board revision, firmware and wiring evidence. Use the built-in device library for the controller and its peripherals. Trace failures along their recorded bus, supply or signal relationships, then verify the application end to end.

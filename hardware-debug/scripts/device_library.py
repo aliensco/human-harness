@@ -1,6 +1,7 @@
 """Offline guides and board assembly validation shared by the bench commands."""
 import json
 import re
+import subprocess
 from functools import lru_cache
 from pathlib import Path
 import zipfile
@@ -25,6 +26,18 @@ def guide(part):
         raise ValueError(f"Unknown device: {part}")
     with zipfile.ZipFile(BUNDLE) as bundle:
         return bundle.read(row["slug"] + ".md").decode("utf8")
+
+
+def plan_inventory(goal, inventory):
+    request = {"goal": goal, "inventory": inventory, "catalog": list(index().values())}
+    run = subprocess.run(["node", str(Path(__file__).with_name("plan-inventory.mjs"))],
+                         input=json.dumps(request), encoding="utf8", capture_output=True)
+    if run.returncode:
+        raise ValueError("Inventory planning requires Node.js 22 or later.")
+    result = json.loads(run.stdout)
+    if result["plan"]["ready"]:
+        validate(result["plan"]["assembly"])
+    return result
 
 
 def plan_goal(goal):

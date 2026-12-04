@@ -6,6 +6,10 @@ Human Harness helps you bring up your first hardware project and reproduce it on
 
 ## Find your hardware
 
+Describe a goal and list the boards and sensors you have in the [project planner](https://aliensco.github.io/human-harness/#build). Match catalog interfaces, identify missing parts, export a wiring plan and compile a sketch for the selected build. The guided profiles cover ESP32-DevKitC V4 and Raspberry Pi Pico with BME280, SHT31 and BH1750 breakouts. Multiple sensors can share the same bus.
+
+Run your own bilingual site and planning API with Node.js 22+ using `node server.mjs`. Open the **Connect API** section on your site to connect it to the planner. [Deployment and model configuration / 自部署与模型接入](API.md)
+
 Install Human Harness once. Its offline library includes all **1,590 device guides**. Use the [hardware atlas](https://aliensco.github.io/human-harness/#hardware) to find a peripheral, match a controller, name your board and record its physical connections. Export the assembly into your firmware project and ask the agent to bring up the connected devices together. [Assembly workflow](hardware-debug/references/assembly.md) · [Browse source guides](catalog/README.md)
 
 ## Try one measurement

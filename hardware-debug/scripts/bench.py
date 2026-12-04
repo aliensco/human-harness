@@ -306,6 +306,7 @@ def parser():
     command.add_argument("query", type=nonempty)
     command = commands.add_parser("plan-goal", help="match an ambient temperature goal to a wired kit and firmware")
     command.add_argument("goal", type=nonempty)
+    command.add_argument("--inventory", help="use the shared multi-device planner with the parts on hand")
     command = commands.add_parser("device-guide", help="read a device guide from the bundled library")
     command.add_argument("device")
     command = commands.add_parser("assemble", help="attach a board assembly to the active session")
@@ -397,7 +398,8 @@ def main():
             sys.stdout.buffer.write(device_library.guide(args.device).encode("utf8"))
             return 0
         if args.command == "plan-goal":
-            result = device_library.plan_goal(args.goal)
+            result = (device_library.plan_inventory(args.goal, args.inventory)
+                      if args.inventory is not None else device_library.plan_goal(args.goal))
         elif args.command == "find-device":
             result = device_library.search(args.query)
         elif args.command == "list" and not path.is_file():

@@ -1,123 +1,105 @@
-(() => {
-  'use strict';
-  const asset = name => new URL(name, base);
-  const base = document.currentScript.src;
-  const t = (en, zh) => document.documentElement.lang.startsWith('zh') ? zh : en;
-  const el = (tag, value, cls) => Object.assign(document.createElement(tag), {textContent:value || '', className:cls || ''});
-  const link = (label, url) => Object.assign(el('a', label), {href:url});
-  const button = (label, fn, secondary=false) => Object.assign(el('button', label, secondary ? 'quiet' : ''), {type:'button', onclick:fn});
-  const get = id => document.getElementById(id);
-  const stage = get('build-stage'), msg = get('build-message');
-  const names = [t('Choose parts','选择器件'),t('Wire','接线'),t('Flash','烧录'),t('Read','读取'),t('Result','结果')];
-  let kit, parts, goal, simulated, reading, raw, source, pending = 0;
-  let cancelSerial;
-  const fetchJSON = async name => {
-    const res = await fetch(asset(name));
-    if (!res.ok) throw Error(res.status);
-    return res.json();
-  };
-  get('build-form').onsubmit = async event => {
-    event.preventDefault();
-    cancelSerial?.();
-    const ticket = ++pending;
-    const input = get('build-goal').value.trim();
-    stage.hidden = true;
-    msg.textContent = t('Matching the hardware guides…','正在匹配硬件指南…');
-    try {
-      const [profile, catalog] = await Promise.all([fetchJSON('temperature-kit.json'),fetchJSON('devices.json')]);
-      if (ticket !== pending) return;
-      if (!new RegExp(profile.goalPattern,'i').test(input) || new RegExp(profile.excludePattern,'i').test(input)) {
-        msg.textContent = t('This guided build covers ambient air temperature with the ESP32-DevKitC V4 and BME280. Explore the hardware directory for other parts or goals.', '当前流程支持用 ESP32-DevKitC V4 和 BME280 测环境气温。其他器件或目标可以在下方硬件目录中查找。');
-        return;
-      }
-      const host = catalog.find(p => p.id === profile.controller && p.host.includes(profile.bus));
-      const sensor = catalog.find(p => p.id === profile.sensor && p.client.includes(profile.bus));
-      if (!host || !sensor) throw Error('binding');
-      kit = profile; parts = [host,sensor]; goal = input; simulated = false; raw = ''; reading = null;
-      msg.textContent = t('Matched an I²C controller and sensor in '+catalog.length.toLocaleString('en')+' hardware guides.', '已从 '+catalog.length.toLocaleString('en')+' 份指南中匹配 I²C 控制器与传感器。');
-      show(0);
-    } catch {
-      if (ticket === pending) msg.textContent = t('Could not load a matching kit. Submit again to retry.', '未能加载匹配的套件，请重新生成方案。');
+import {plan,firmware,metrics,sample,inspect as parse} from './planner.mjs';
+import {intentFor} from './api.mjs';
+const t=(en,cn)=>document.documentElement.lang.startsWith('zh')?cn:en;
+const get=id=>document.getElementById(id);
+const el=(tag,text='',cls='')=>Object.assign(document.createElement(tag),{textContent:text,className:cls});
+const button=(label,fn,secondary=false)=>Object.assign(el('button',label,secondary?'quiet':''),{type:'button',onclick:fn});
+const link=(label,href)=>Object.assign(el('a',label),{href});
+const stage=get('build-stage'),message=get('build-message');
+const phases=[t('Parts','选型'),t('Wire','接线'),t('Flash','烧录'),t('Read','观测'),t('Result','结果')];
+const status={listed:t('In your list · verify exact model','清单已列出 · 请核对具体型号'),missing:t('Needed · add to your kit','待补齐'),check:t('Check board revision','请核对开发板版本')};
+let p,catalog,simulated,result,source,cancelSerial,ticket=0;
+function guideLink(row){
+  return link(row.id,'https://github.com/aliensco/human-harness/blob/main/catalog/'+row.category+'/'+row.slug+'/SKILL.md');
+}
+get('build-form').onsubmit=async event=>{
+  event.preventDefault();cancelSerial?.();stage.hidden=true;const seq=++ticket;
+  const goal=get('build-goal').value.trim(),inventory=get('build-stock').value.trim();
+  message.textContent=t('Checking hardware and interfaces…','正在核对器件与接口…');
+  try{
+    const [rows,intent]=await Promise.all([catalog||fetch(new URL('devices.json',import.meta.url)).then(r=>r.json()),intentFor(goal,inventory)]);
+    if(seq!==ticket)return;
+    catalog=rows;p=plan(goal,inventory,rows,intent);simulated=false;result=null;
+    message.textContent=t('Matched against ','已检索 ')+rows.length.toLocaleString('en')+t(' hardware guides.',' 份硬件指南。');show(0);
+  }catch(e){if(seq===ticket)message.textContent=t('Planning failed. Check the API connection or disconnect to use the built-in planner. ','规划失败。请检查 API 连接，或断开后使用内置规划器。')+e.message}
+};
+function download(name,data){
+  const text=typeof data==='string'?data:JSON.stringify(data,null,2);
+  const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));
+  const a=link('',url);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function show(n){
+  cancelSerial?.();stage.hidden=false;stage.replaceChildren();
+  const rail=el('ol','','build-steps'),body=el('div','','build-content'),tools=el('div','','build-tools');
+  phases.forEach((s,i)=>{const li=el('li',(i+1)+' · '+s);if(i===n)li.setAttribute('aria-current','step');rail.append(li)});
+  stage.append(rail,body);
+  const heading=s=>body.append(el('h3',s)),note=s=>body.append(el('p',s));
+  const next=s=>tools.append(button(s,()=>show(n+1)));
+  if(n>0)body.append(el('small',simulated?t('SIMULATION','模拟模式'):t('YOUR HARDWARE','真机模式'),'kicker'));
+  if(n>0&&n<4)tools.append(button(t('Back','上一步'),()=>show(n-1),true));
+  if(n===0){
+    heading(p.goal);
+    if(p.candidates.length){
+      const group=el('p',t('Guides matching your description: ','描述中匹配到的器件指南：'));
+      for(const row of p.candidates){group.append(guideLink(row),document.createTextNode(' '))}
+      body.append(group);
     }
-  };
-  function assembly() {
-    return {format:'human-harness/assembly/v1',board:kit.board,nodes:[
-      {key:'U1',device:kit.controller,parent:'',bus:''},{key:'U2',device:kit.sensor,parent:'U1',bus:kit.bus}
-    ],links:kit.pins.map(([a,b,kind])=>({from:'@board',to:'U2',kind,detail:a+' → '+b}))};
+    for(const pair of p.interfaces)note(pair.host+' → '+pair.bus.toUpperCase()+' → '+pair.client);
+    if(!p.ready){
+      note(t('A complete pin map and driver profile is still needed for this goal. Guided builds currently cover ambient temperature, humidity, pressure and light. Use the directory to inspect other devices and their bus connections.','这个目标还需要补充对应的引脚与驱动配置。当前可走完真机流程的目标有环境温度、湿度、气压和照度；其他器件可在目录里查看指南和总线关系。'));
+      body.append(link(t('Inspect hardware directory →','查看硬件目录 →'),'#hardware'));return;
+    }
+    const grid=el('div','','kit-grid');
+    function card(title,state,id,url){
+      const card=el('div','','kit-card');
+      card.append(el('small',status[state]),el('strong',title),guideLink(catalog.find(r=>r.id===id)),link(t('Pinout ↗','引脚资料 ↗'),url));grid.append(card);
+    }
+    card(p.board.name,p.boardStatus,p.board.host,p.board.url);
+    for(const d of p.chosen)card('Adafruit '+d.name+' · #'+d.pid,d.status,d.id,d.url);
+    body.append(grid);
+    note(t('Also needed: a USB data cable and jumper wires. Each module uses 3.3 V and shares the board’s I²C bus. The diagram uses the exact breakout versions above.','另需 USB 数据线和跳线。各模块使用 3.3 V 供电，共享主板的 I²C 总线。接线图对应上方标注的具体转接板。'));
+    const confirm=el('input');confirm.type='checkbox';const label=el('label','','build-choice');
+    label.append(confirm,document.createTextNode(t('I have the listed board and breakout(s), and have checked their pin labels.','我已备齐上述主板和模块，并核对了板上的引脚标注。')));body.append(label);
+    const real=button(t('Use my hardware','开始真机调试'),()=>{simulated=false;show(1)});real.disabled=true;confirm.onchange=()=>real.disabled=!confirm.checked;
+    tools.append(real,button(t('Try a simulation','体验模拟流程'),()=>{simulated=true;show(1)},true),button(t('Export assembly','导出硬件组合'),()=>download('assembly.json',p.assembly),true));
   }
-  function download(name, data) {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
-    const a = link('',url); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+  if(n===1){
+    heading(t('Wire the selected hardware','连接选中的硬件'));
+    note(t('Disconnect USB. Connect each module to the pins below, then reconnect USB. Use the default I²C settings on each breakout.','拔掉 USB，按下图连接每个模块。模块保留默认 I²C 配置，完成接线后重新插上 USB。'));
+    for(const d of p.chosen){
+      const sheet=el('div','','wire-sheet');sheet.append(el('small',p.board.name+' → '+d.name));
+      d.pins.forEach((pin,i)=>{const row=el('div','','wire-row');row.style.setProperty('--wire',['#ff9882','#bdc6ce','#8ed8ff','#d0ee87'][i]);row.append(el('span',p.board.pins[i]),el('i'),el('span',pin));sheet.append(row)});body.append(sheet);
+    }
+    next(t('Wiring complete','接线完成'));
   }
-  function show(n) {
-    cancelSerial?.(); stage.hidden=false; stage.replaceChildren();
-    const rail=el('ol','','build-steps');
-    names.forEach((name,i)=>{
-      const li=el('li',(i+1)+' · '+name);
-      if(i===n) li.setAttribute('aria-current','step');
-      rail.append(li);
-    });
-    const body=el('div','','build-content'), tools=el('div','','build-tools');
-    stage.append(rail,body);
-    const heading=text=>body.append(el('h3',text));
-    const note=text=>body.append(el('p',text));
-    const next=label=>tools.append(button(label,()=>show(n+1)));
-    if(n>0 && n<4) tools.append(button(t('Back','上一步'),()=>show(n-1),true));
-    if(n===0) {
-      heading(goal);
-      note(t('One USB-powered board and one air sensor share a two-wire I²C bus. Use these exact board and breakout variants for the pin map below.', '一块 USB 供电的主板，通过两根 I²C 信号线读取空气传感器。下方接线图对应以下具体型号。'));
-      const grid=el('div','','kit-grid');
-      parts.forEach((p,i)=>{
-        const card=el('div','','kit-card');
-        card.append(el('small',i?t('AIR SENSOR','空气传感器'):t('HOST BOARD','主板')),el('strong',i?kit.module:kit.board),
-          link(t('Guide','器件指南'),'https://github.com/aliensco/human-harness/blob/main/catalog/'+p.category+'/'+p.slug+'/SKILL.md'),
-          document.createTextNode(' · '),link(t('Manufacturer pinout','厂商引脚资料'),i?kit.moduleUrl:kit.boardUrl));
-        grid.append(card);
-      });
-      body.append(grid);
-      tools.append(button(t('Use my hardware','开始真机调试'),()=>{simulated=false;show(1)}),button(t('Try a simulation','体验模拟流程'),()=>{simulated=true;show(1)},true),
-        button(t('Export assembly','导出硬件组合'),()=>download('assembly.json',assembly()),true));
-    }
-    if(n===1) {
-      heading(t('Connect four wires','连接四根跳线'));
-      note(t('Unplug USB. With headers fitted, connect the DevKitC on the left to the BME280 breakout on the right. Leave CS and SDO open for the default I²C address.', '拔掉 USB。在已装好排针的板子间连接下列四根线。左侧为 DevKitC，右侧为 BME280 转接板。CS 和 SDO 留空，使用默认 I²C 地址。'));
-      const sheet=el('div','','wire-sheet');
-      sheet.append(el('small','ESP32-DevKitC V4　 →　 Adafruit BME280'));
-      kit.pins.forEach(([a,b],i)=>{
-        const row=el('div','','wire-row');
-        row.style.setProperty('--wire',['#ff9882','#bdc6ce','#8ed8ff','#d0ee87'][i]);
-        row.append(el('span',a),el('i'),el('span',b)); sheet.append(row);
-      });
-      body.append(sheet); next(t('Wiring complete','接线完成'));
-    }
-    if(n===2) {
-      heading(t('Upload the temperature sketch','烧录温度采集程序'));
-      const steps=el('ol');
-      [t('Connect a USB data cable. In Arduino IDE install “esp32 by Espressif Systems” in Boards Manager.','插上 USB 数据线。在 Arduino IDE 的开发板管理器中安装 Espressif Systems 的 esp32。'),
-       t('Install “Adafruit BME280 Library” in Library Manager, including its BusIO and Unified Sensor dependencies.','在库管理器安装 Adafruit BME280 Library，并安装其 BusIO 和 Unified Sensor 依赖。'),
-       t('Open the downloaded sketch in its own balcony_temperature folder. Select ESP32 Dev Module and the USB port, then click Upload.','将下载的程序放入同名 balcony_temperature 文件夹并打开。选择 ESP32 Dev Module 和对应 USB 端口，点击上传。')].forEach(x=>steps.append(el('li',x)));
-      body.append(steps);
-      body.append(link(t('First ESP32 setup? Add Espressif’s board index to Arduino IDE preferences.','首次使用 ESP32？按乐鑫安装说明，在 Arduino IDE 首选项添加开发板索引。'),'https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html'));
-      body.append(el('p'));
-      const fw=link(t('Download Arduino sketch ↓','下载 Arduino 程序 ↓'),asset('balcony_temperature/balcony_temperature.ino')); fw.download='balcony_temperature.ino';fw.className='tool'; body.append(fw);
-      next(simulated?t('Simulate upload','模拟烧录完成'):t('Upload completed','已上传成功'));
-    }
-    if(n===3) {
-      heading(simulated?t('Try a serial observation','体验串口观测'):t('Read your board over USB','读取真机串口'));
-      note(simulated?t('Choose a simulated response to see how the next check changes.','选择一个模拟串口结果，查看对应的下一步。'):t('Open Serial Monitor at 115200 baud. Press EN, wait for the first temperature, then paste the boot and reading lines together.','打开串口监视器，设置 115200 波特率。按 EN 复位，等第一条温度出现，将启动识别行与温度行一起粘贴。'));
-      const feedback=el('p','','build-note');feedback.hidden=true; feedback.setAttribute('role','status');
-      const inspect=(log,origin)=>{
-        const parsed=parse(log);
-        if(parsed.value!==undefined){raw=parsed.evidence;reading=parsed.value;source=simulated?'simulation':origin;show(4);return}
-        feedback.hidden=false;feedback.textContent=parsed.tip;
-      };
-      if(simulated){
-        for(const [label,log] of [[t('No address','未发现地址'),'HH NO DEVICE'],[t('Wrong chip','芯片不匹配'),'HH CHIP MISMATCH'],[t('Sensor online','传感器就绪'),'HH BME280 OK 0x77\nHH TEMP_C 23.45']])
-          tools.append(button(label,()=>inspect(log),true));
-      }else{
-        const label=el('label',t('Serial Monitor output','串口监视器输出'));label.htmlFor='build-log';
-        const area=el('textarea');area.id='build-log';area.rows=4;area.maxLength=24000;
-        body.append(label,area);tools.append(button(t('Check reading','检查读数'),()=>inspect(area.value,'operator-pasted-serial')));
+  if(n===2){
+    heading(t('Upload your project sketch','烧录项目程序'));
+    const steps=el('ol');
+    for(const s of [t('Install the Arduino board package: ','在 Arduino IDE 开发板管理器安装：')+p.board.core,
+      t('In Library Manager install these drivers and their dependencies: ','在库管理器安装下列驱动和依赖：')+p.chosen.map(d=>d.library).join(' · '),
+      t('Open harness_project.ino in a folder named harness_project. Select the USB port and board: ','将下载的程序放入 harness_project 文件夹并打开，选择 USB 端口和开发板后上传：')+p.board.target])steps.append(el('li',s));
+    body.append(steps,link(t('Board package installation ↗','开发板安装说明 ↗'),p.board.key==='pico'?'https://arduino-pico.readthedocs.io/en/latest/install.html':'https://docs.espressif.com/projects/arduino-esp32/en/latest/installing.html'));
+    tools.append(button(t('Download sketch ↓','下载项目程序 ↓'),()=>download('harness_project.ino',firmware(p)),true));next(simulated?t('Simulate upload','模拟烧录完成'):t('Upload complete','烧录完成'));
+  }
+  if(n===3){
+    heading(simulated?t('Try an observation','体验一次观测'):t('Read your board','读取真机数据'));
+    note(simulated?t('Choose a response from the simulated board.','选择一个模拟设备返回的结果。'):t('Open Serial Monitor at 115200 baud and paste one complete HH SAMPLE … HH END block. Alternatively close the monitor and connect USB directly below.','打开 115200 波特率的串口监视器，粘贴从 HH SAMPLE 到 HH END 的完整记录。也可以关闭串口监视器，使用下方的 USB 直连。'));
+    const feedback=el('p','','build-note');feedback.hidden=true;feedback.setAttribute('role','status');
+    const inspect=(log,origin)=>{
+      const parsed=parse(p,log);
+      if(parsed.values){result=parsed;source=simulated?'simulation':origin;show(4);return}
+      feedback.hidden=false;
+      const err=parsed.error||'';
+      feedback.textContent=err.startsWith('HH NO DEVICE')?t('No address response. Disconnect USB and trace power, ground, SDA and SCL on this module: ','地址未应答。拔掉 USB，检查此模块的供电、共地、SDA 和 SCL：')+err.slice(13):
+        err.startsWith('HH INIT ERROR')?t('Address responded. Check the module marking and address jumpers: ','地址有应答，检查模块型号和地址跳线：')+err.slice(14):
+        t('Waiting for a valid complete sample from the selected board and every selected sensor. Check the wiring and capture a fresh block.','等待所选主板和全部所选传感器返回有效的完整记录。请检查接线并重新采集。');
+    };
+    if(simulated){
+      tools.append(button(t('No device','无应答'),()=>inspect('HH NO DEVICE '+p.chosen[0].name),true),button(t('Read sensors','读取传感器'),()=>inspect(sample(p))));
+    }else{
+      const label=el('label',t('Serial log','串口日志'));label.htmlFor='build-log';
+      const area=el('textarea');area.id='build-log';area.rows=5;area.maxLength=24000;body.append(label,area);
+      tools.append(button(t('Check readings','检查读数'),()=>inspect(area.value,'operator-pasted-serial')));
         if(navigator.serial){
           const connect=button(t('Read USB directly','直接读取 USB 串口'),async()=>{
             connect.disabled=true;
@@ -130,7 +112,7 @@
               await port.open({baudRate:115200});opened=true;
               if(stopped)return;
               reader=port.readable.getReader();
-              feedback.hidden=false;feedback.textContent=t('Connected. Press EN on the board to identify the sensor and take a fresh reading.','串口已连接。按主板 EN 键，重新识别传感器并采集温度。');
+              feedback.hidden=false;feedback.textContent=t('Connected. Waiting for the next sample.','串口已连接，正在等待下一组读数。');
               let buffer='',lines=[];
               const decoder=new TextDecoder();
               while(!stopped){
@@ -156,33 +138,14 @@
           tools.append(connect);
         }
       }
-      body.append(tools,feedback);
-    }
-    if(n===4) {
-      heading(simulated?t('Simulation complete','模拟完成'):t('Temperature received','已收到温度'));
-      body.append(el('div',reading.toFixed(2)+' °C','build-output'));
-      note(simulated?t('Example reading from the simulator.','此读数来自模拟器。'):source==='web-serial'?t('Source: connected USB serial port.','来源为已连接的 USB 串口。'):t('Source: serial log you pasted.','来源为你粘贴的串口记录。'));
-      if(!simulated)note(t('Place the sensor in shade, sheltered from rain and away from the warm board. Allow airflow and wait for the reading to settle.','把传感器置于阳台通风、遮阳、避雨处，与发热的主板拉开距离，等待读数稳定。'));
-      tools.append(button(t('Save session record','保存会话记录'),()=>download('temperature-session.json',{goal,source,temperatureC:reading,evidence:raw,assembly:assembly()})),
-        button(simulated?t('Switch to my board','切换到真机'):t('Measure again','重新测量'),()=>{const old=simulated;simulated=false;reading=null;raw='';show(old?1:3)},true));
-    }
-    if(n!==3) body.append(tools);
-    if(n>0 && n<4) rail.setAttribute('aria-label',simulated?t('Simulation','模拟模式'):t('Physical hardware','真机模式'));
-    if(n>0 && n<4) body.prepend(el('small',simulated?t('SIMULATION','模拟模式'):t('YOUR HARDWARE','真机模式'),'kicker'));
+
+    body.append(tools,feedback);
   }
-  function parse(log) {
-    let addr='', valid, evidence, tip=t('Include the BME280 OK line after reset and a following TEMP_C line from this sketch.', '请粘贴复位后本程序输出的 BME280 OK 行及后续 TEMP_C 行。');
-    for(let line of log.split(/\r?\n/)) {
-      line=line.trim().replace(/^\d\d:\d\d:\d\d\.\d+\s*->\s*/, '');
-      if(!line.startsWith('HH ')) continue;
-      if(/^HH BME280 OK 0x7[67]$/.test(line)){addr=line;valid=undefined;continue}
-      const match=/^HH TEMP_C (-?\d+(?:\.\d+)?)$/.exec(line);
-      if(match && addr && +match[1]>=-40 && +match[1]<=85){valid=+match[1];evidence=addr+'\n'+line;continue}
-      valid=undefined;addr='';
-      if(line==='HH NO DEVICE') tip=t('Neither address acknowledged. Unplug USB, check 3V3 → VIN and common ground, then trace SDA and SCL. Reconnect, reset and retry.', '两个地址都无应答。拔掉 USB，检查 3V3 到 VIN 及共地，再核对 SDA、SCL。重新供电、复位并重试。');
-      else if(line==='HH CHIP MISMATCH') tip=t('An address responded but the BME280 identity check failed. Check the module marking for BME280 versus BMP280 and disconnect other devices at that address. Reset and retry.', '地址有应答，但 BME280 身份识别失败。确认型号是 BME280，检查是否有 BMP280 或同地址器件，再复位重试。');
-      else tip=t('Reading incomplete or outside the sensor range. Check the wiring, press EN and capture a fresh identification and reading.', '读数不完整或超出量程。请检查接线，按 EN 复位，重新采集芯片识别行与读数。');
-    }
-    return {value:valid,evidence,tip};
+  if(n===4){
+    heading(simulated?t('Simulation complete','模拟完成'):t('Measurement received','已收到测量结果'));
+    for(const [k,v] of Object.entries(result.values))body.append(el('div',v.toFixed(2)+' '+metrics[k].unit,'build-output'));
+    note(t('Evidence source: ','数据来源：')+({simulation:t('simulator','模拟器'),'web-serial':t('connected USB serial port','直连 USB 串口'),'operator-pasted-serial':t('serial log pasted by operator','操作者粘贴的串口记录')}[source]));
+    tools.append(button(t('Save session','导出会话'),()=>download('hardware-session.json',{goal:p.goal,inventory:p.inventory,assembly:p.assembly,source,...result})),button(t('Return to parts','返回硬件方案'),()=>show(0),true));
   }
-})();
+  if(n!==3)body.append(tools);
+}
