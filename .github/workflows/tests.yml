@@ -37,6 +37,12 @@ jobs:
           for sketch in "$RUNNER_TEMP/sketches/$BOARD"/*; do
             arduino-cli compile --fqbn "$FQBN" "$sketch"
           done
+          inventory="ESP32-DevKitC V4 and SHT31"
+          if [ "$BOARD" = pico ]; then inventory="Raspberry Pi Pico and SHT31"; fi
+          runner=(python hardware-debug/scripts/agent.py --project "$RUNNER_TEMP")
+          session=$("${runner[@]}" start --goal "measure humidity" --inventory "$inventory" | jq -er '.session')
+          "${runner[@]}" call "$session" software_test | jq -e '.ok'
+          "${runner[@]}" call "$session" compile | jq -e 'if .ok then true else error(.output) end'
   temperature-firmware:
     runs-on: ubuntu-latest
     timeout-minutes: 15

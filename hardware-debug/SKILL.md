@@ -11,6 +11,8 @@ For hands-on work in a project, use [the bench harness](references/bench-harness
 
 ## Work the bench loop
 
+On a local tool-enabled bench, use `scripts/agent.py` to run the shared project sketch through software tests, compile, upload and fresh serial verification. Start with the operator's goal, inventory and selected port. Use `tools SESSION` for available function schemas and `call SESSION TOOL` to execute one, or `run SESSION` with a configured tool-calling model. When the session has a pending request, give its physical instruction to the operator. Record their observation with `report SESSION ACTION TEXT` and resume the same session. Read the actual tool result before asking for a hardware check.
+
 For a goal with an inventory, use `python scripts/bench.py plan-goal "<goal>" --inventory "<boards and sensors>"` (Node.js 22+). This uses the homepage planner. Check missing parts and exact models with the operator, use the returned assembly and sketch together, and verify a complete serial sample covering all requested readings.
 
 For a balcony or room air temperature goal, run `python scripts/bench.py plan-goal "<user goal>"` from this skill. Check the proposed board and breakout against the user's hardware, attach the returned assembly to their session, and use the included Arduino sketch. Guide wiring with USB unplugged, then upload and capture serial at 115200 baud. Record the sensor identification and temperature together with their source. A simulated example is practice. A physical acceptance check requires a reading from the user's board.

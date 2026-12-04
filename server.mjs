@@ -4,6 +4,7 @@ import {resolve,extname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {timingSafeEqual} from 'node:crypto';
 import {plan,firmware,metrics} from './docs/assets/planner.mjs';
+import {agentRoute,enabled as agentEnabled} from './local-agent.mjs';
 
 const root=fileURLToPath(new URL('./docs/',import.meta.url));
 const catalog=JSON.parse(await readFile(resolve(root,'assets/devices.json'),'utf8'));
@@ -49,11 +50,12 @@ const server=http.createServer(async(req,res)=>{
       const actual=Buffer.from(req.headers.authorization||''),expected=Buffer.from('Bearer '+token);
       if(actual.length!==expected.length||!timingSafeEqual(actual,expected))return send(401,{error:'token'});
     }
-    if(path==='/v1/health'&&req.method==='GET')return send(200,{service:'human-harness',version:1,model:model||null,guides:catalog.length});
-    if(path!=='/v1/plan'||req.method!=='POST')return send(404,{error:'missing'});
+    if(path==='/v1/health'&&req.method==='GET')return send(200,{service:'human-harness',version:1,model:model||null,guides:catalog.length,localAgent:agentEnabled()&&localHost,boardPort:agentEnabled()&&localHost?process.env.HARNESS_BOARD_PORT||null:null});
+    if((path!=='/v1/plan'&&!path.startsWith('/v1/agent/'))||req.method!=='POST')return send(404,{error:'missing'});
     const chunks=[];let length=0;
     for await(const chunk of req){length+=chunk.length;if(length>12000)return send(413,{error:'size'});chunks.push(chunk)}
     let body;try{body=JSON.parse(Buffer.concat(chunks).toString())}catch{return send(400,{error:'json'})}
+    if(path.startsWith('/v1/agent/'))return await agentRoute(req,path,body,send);
     if(typeof body?.goal!=='string'||!body.goal.trim()||body.goal.length>500||typeof (body.inventory??'')!=='string'||(body.inventory||'').length>1500)return send(400,{error:'goal/inventory'});
     const inventory=body.inventory||'';
     let intent;try{intent=await interpret(body.goal,inventory)}catch{return send(502,{error:'model response unavailable or invalid'})}

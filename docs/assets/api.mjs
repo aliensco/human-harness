@@ -9,12 +9,12 @@ function endpoint(){
   return u.href.replace(/\/$/,'');
 }
 async function request(url,key,body){
-  const r=await fetch(url,{method:body?'POST':'GET',redirect:'error',signal:AbortSignal.timeout(32000),
+  const r=await fetch(url,{method:body?'POST':'GET',redirect:'error',signal:url.endsWith('/agent/run')?undefined:AbortSignal.timeout(32000),
     headers:{...(body?{'Content-Type':'application/json'}:{}),...(key?{Authorization:'Bearer '+key}:{})},...(body?{body:JSON.stringify(body)}:{})});
-  if(!r.ok)throw Error('HTTP '+r.status);return r.json();
+  if(!r.ok)throw Error('HTTP '+r.status+' '+((await r.json().catch(()=>({}))).error||''));return r.json();
 }
 const state=id('api-status');
-function disconnect(){base=token='';state.textContent=zh?'使用浏览器内置规划器':'Using the built-in planner'}
+function disconnect(){base=token='';id('local-agent').hidden=true;state.textContent=zh?'使用浏览器内置规划器':'Using the built-in planner'}
 let revision=0;
 for(const field of ['api-url','api-token'])id(field).oninput=()=>{revision++;disconnect()};
 id('api-connect').onclick=async()=>{
@@ -25,6 +25,11 @@ id('api-connect').onclick=async()=>{
     if(attempt!==revision)return;
     if(info.service!=='human-harness'||info.version!==1)throw Error('API v1');
     base=url;token=key;state.textContent=(zh?'已连接 · ':'Connected · ')+(info.model||'Human Harness')+' · '+info.guides;
+    if(info.localAgent&&url===location.origin){
+      id('local-agent').hidden=false;
+      id('agent-target').textContent=(zh?'烧录目标：':'Upload target: ')+(info.boardPort||(zh?'仅测试与编译':'software checks only'));
+      if(sessionStorage.getItem('hh-agent-session'))await localAction('status');
+    }
   }catch(e){if(attempt===revision)state.textContent=(zh?'连接失败，请检查地址、令牌及服务的允许来源。':'Connection failed. Check the URL, token and allowed origins. ')+e.message}
 };
 id('api-disconnect').onclick=()=>{revision++;disconnect();id('api-token').value=''};
@@ -34,3 +39,32 @@ export async function intentFor(goal,inventory){
   if(r.version!==1||!Array.isArray(r.intent))throw Error('Invalid API response');
   return r.intent;
 }
+
+let pendingAction=null;
+async function localAction(action){
+  const controls=['agent-start','agent-run','agent-status','agent-send'];
+  const output=id('agent-output');
+  controls.forEach(key=>id(key).disabled=true);
+  output.textContent=zh?'台架执行中…':'Running on the bench…';
+  try{
+    let payload={session:sessionStorage.getItem('hh-agent-session')};
+    if(action==='start')payload={goal:id('build-goal').value,inventory:id('build-stock').value};
+    if(action==='report')Object.assign(payload,{action:pendingAction,text:id('agent-report').value});
+    let r=await request(base+'/v1/agent/'+action,token,payload);
+    if(action==='report'){id('agent-report').value='';pendingAction=null;id('agent-human').hidden=true;r=await request(base+'/v1/agent/run',token,{session:payload.session})}
+    const s=r.state||r;
+    sessionStorage.setItem('hh-agent-session',s.session);
+    pendingAction=s.pending?.id;
+    id('agent-human').hidden=!pendingAction;
+    output.textContent=[s.session,s.goal,s.status,s.reason,s.pending?.instruction,s.pending?.return_format,r.message,
+      s.last?.text,s.last?.result?.output,s.tools?.join(' · ')].filter(Boolean).join('\n');
+    id('agent-run').disabled=!s.tools?.length;
+  }catch(e){output.textContent=e.message}
+  finally{
+    id('agent-start').disabled=false;
+    id('agent-status').disabled=!sessionStorage.getItem('hh-agent-session');
+    id('agent-send').disabled=!pendingAction;
+  }
+}
+for(const [key,act] of Object.entries({start:'start',run:'run',status:'status',send:'report'}))
+  id('agent-'+key).onclick=()=>localAction(act);

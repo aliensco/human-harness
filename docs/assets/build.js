@@ -62,6 +62,8 @@ function show(n){
     label.append(confirm,document.createTextNode(t('I have the listed board and breakout(s), and have checked their pin labels.','我已备齐上述主板和模块，并核对了板上的引脚标注。')));body.append(label);
     const real=button(t('Use my hardware','开始真机调试'),()=>{simulated=false;show(1)});real.disabled=true;confirm.onchange=()=>real.disabled=!confirm.checked;
     tools.append(real,button(t('Try a simulation','体验模拟流程'),()=>{simulated=true;show(1)},true),button(t('Export assembly','导出硬件组合'),()=>download('assembly.json',p.assembly),true));
+    tools.append(button(t('Export for local agent','导出给本机 Agent'),()=>download('harness-project.json',{goal:p.goal,inventory:p.inventory}),true),
+      link(t('Run tests and flash with your model ↗','让模型调用工具测试与烧录 ↗'),'https://github.com/aliensco/human-harness/blob/main/AGENT.md'));
   }
   if(n===1){
     heading(t('Wire the selected hardware','连接选中的硬件'));

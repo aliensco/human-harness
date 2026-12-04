@@ -6,6 +6,8 @@ Human Harness helps you bring up your first hardware project and reproduce it on
 
 ## Find your hardware
 
+[Run your model on a hardware bench / 让模型调用台架工具](AGENT.md). The local runner exposes software tests, Arduino compilation and flashing, serial capture, device guides and one-step human handoffs as model tools. It resumes the same evidence-backed session after each physical check.
+
 Describe a goal and list the boards and sensors you have in the [project planner](https://aliensco.github.io/human-harness/#build). Match catalog interfaces, identify missing parts, export a wiring plan and compile a sketch for the selected build. The guided profiles cover ESP32-DevKitC V4 and Raspberry Pi Pico with BME280, SHT31 and BH1750 breakouts. Multiple sensors can share the same bus.
 
 Run your own bilingual site and planning API with Node.js 22+ using `node server.mjs`. Open the **Connect API** section on your site to connect it to the planner. [Deployment and model configuration / 自部署与模型接入](API.md)

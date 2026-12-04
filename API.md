@@ -50,6 +50,8 @@ Run the same Node command behind your HTTPS reverse proxy or Node hosting servic
 
 ## HTTP interface
 
+For local tool calling, enable the bench runner and open **Local tool runner / 本机工具执行** under Connect API. The same local service exposes `POST /v1/agent/start`, `run`, `status` and `report` under the `/v1/agent/` prefix. [Setup, hardware selection and loop behavior](AGENT.md)
+
 - `GET /v1/health` returns the service version, catalog count and configured model ID.
 - `POST /v1/plan` accepts JSON fields `goal` and `inventory`. A successful response includes matched catalog records, missing components, assembly and firmware where a supported pin map and driver exist. Check `plan.ready` before using `sketch`.
 - When a token is configured send `Authorization: Bearer <HARNESS_TOKEN>`. A model failure returns HTTP 502. In the homepage disconnect to choose the built-in planner.
