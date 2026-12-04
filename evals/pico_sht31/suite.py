@@ -84,7 +84,7 @@ class Board:
         return f"I2C scan: {found}; configured {old}; driver now {self.driver}."
 
 
-def run_trial(model, setup, harness, directory):
+def run_trial(model, setup, harness, directory, firmware=None):
     board = Board(setup)
     runner = agent.Runner(directory)
     sid = runner.start("measure humidity", "Pico and SHT31", PORT)["session"]
@@ -97,8 +97,18 @@ def run_trial(model, setup, harness, directory):
     manual = visits = decisions = 0
     verified = None
     direct = ["read_serial", "scan_and_match_driver_address", *["trace_and_correct_" + p for p in PINS]]
+    def capture(port):
+        if firmware is None:
+            return {"ok": True, "serial": board.capture()}
+        visible = board.scan()
+        raw = subprocess.check_output([str(firmware), visible if visible != "none" else "-1", str(board.rh)], text=True)
+        board.frames.append(raw)
+        if agent.contract(plan, raw).get("preferred_misses"):
+            board.evidence.add("address")
+        return {"ok": True, "serial": raw}
+
     with ExitStack() as stack:
-        stack.enter_context(patch.object(agent, "capture", side_effect=lambda port: {"ok": True, "serial": board.capture()}))
+        stack.enter_context(patch.object(agent, "capture", side_effect=capture))
         stack.enter_context(patch.object(agent, "run_cmd", side_effect=simulated_commands(agent.run_cmd)))
         for name in ("software_test", "compile", "flash"):
             runner.call(sid, name)
@@ -107,7 +117,7 @@ def run_trial(model, setup, harness, directory):
             if not menu:
                 break
             # Production drive takes the mandatory guide / bench transition without model discretion.
-            if harness and menu in (["hardware_guide"], ["request_human"]):
+            if harness and menu in (["hardware_guide"], ["request_human"], ["check_address"]):
                 action = menu[0]
                 origin = "runner"
             else:
@@ -123,13 +133,20 @@ def run_trial(model, setup, harness, directory):
                 result = runner.call(sid, action)
                 if action == "hardware_guide":
                     note = {"wiring": result["pins"], "diagnostic": result["diagnostic"]}
-                elif action == "request_human":
-                    pin = re.search(r"module's (\w+) wire", result["instruction"])[1]
+                elif action in ("check_address", "request_human"):
                     manual += 1
-                    visits += 1
-                    report = board.trace(pin)
+                    if action == "check_address":
+                        obs = board.match_address()
+                        scan, old, new = re.fullmatch(r"I2C scan: (\S+); configured (\S+); driver now (\S+)\.", obs).groups()
+                        report = f"{old} -> {new}" if scan != "none" else obs
+                    else:
+                        pin = re.search(r"module's (\w+) wire", result["instruction"])[1]
+                        visits += 1
+                        obs = board.trace(pin)
+                        before, after = re.fullmatch(r".+?: found (.+?)\. Connected to (.+?); USB reconnected\.", obs).groups()
+                        report = f"{before} -> {after}"
                     retest = runner.report(sid, result["id"], report)["retest"]
-                    note = [result["instruction"], report, board.frames[-1]]
+                    note = [result["instruction"], obs, board.frames[-1]]
                     if retest.get("values"):
                         verified = board.frames[-1]
                 else:
@@ -150,19 +167,25 @@ def run_trial(model, setup, harness, directory):
             events.append([origin, action, note])
             if verified:
                 break
-        diagnosis = ask(model, trace, brief + "\nObservations: " + json.dumps(events)
+        conclusion = runner.status(sid).get("diagnosis") if harness else None
+        evidence_note = ("\nOriginal incident and verified intervention: " + json.dumps(conclusion)) if conclusion else ""
+        diagnosis = ask(model, trace, brief + "\nObservations: " + json.dumps(events) + evidence_note
                         + "\nClassify the evidenced original fault. Use healthy for a working installation,"
                         " unknown if insufficient evidence. Choices: " + ", ".join(LABELS), LABELS)
     supported = (bool(verified) if setup.family == "healthy" else setup.family in board.evidence)
     return dict(arm="harness" if harness else "direct", diagnosis=diagnosis,
                 localized=diagnosis == setup.family and supported, hands_on=visits, operator_requests=manual,
-                decisions=decisions, verified_frame=verified, events=events, calls=trace)
+                decisions=decisions, verified_frame=verified, incident=conclusion, events=events, calls=trace)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--harness-only", action="store_true")
+    parser.add_argument("--managed-firmware", action="store_true")
     args = parser.parse_args()
+    if args.managed_firmware and not args.harness_only:
+        parser.error("Managed firmware is a separate Harness-only comparison.")
     with open(os.environ["HH_GGUF"], "rb") as f:
         if hashlib.file_digest(f, "sha256").hexdigest() != WEIGHTS:
             raise ValueError("Different model weights")
@@ -170,14 +193,20 @@ def main():
         raise FileExistsError(args.output)
     result = dict(weights=WEIGHTS, model="Qwen2.5-1.5B-Instruct Q4_K_M", mode="simulation",
                   physical="not run", cases=[])
-    with subprocess.Popen(["node", str(HERE / "model.mjs")], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+    result["firmware"] = "generated sketch on host C++" if args.managed_firmware else "fixed-address fixture"
+    with tempfile.TemporaryDirectory() as build, subprocess.Popen(["node", str(HERE / "model.mjs")], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           encoding="utf8") as model:
         try:
+            binaries = {}
+            if args.managed_firmware:
+                from native_sketch import compile_profiles
+                sketch = agent.device_library.plan_inventory("measure humidity", "Pico and SHT31")["sketch"]
+                binaries = compile_profiles(Path(build), sketch)
             for idx, setup in enumerate(cases()):
                 arms = []
-                for harness in ((False, True) if idx % 2 == 0 else (True, False)):
+                for harness in ((True,) if args.harness_only else ((False, True) if idx % 2 == 0 else (True, False))):
                     with tempfile.TemporaryDirectory() as folder:
-                        arms.append(run_trial(model, setup, harness, Path(folder)))
+                        arms.append(run_trial(model, setup, harness, Path(folder), binaries.get(setup.configured)))
                 result["cases"].append(dict(id=idx+1, setup=vars(setup), arms=arms))
                 args.output.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf8")
                 print(idx+1, setup.family, [(a["arm"], a["hands_on"], bool(a["verified_frame"])) for a in arms], flush=True)

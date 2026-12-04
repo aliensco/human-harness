@@ -41,3 +41,12 @@ if(process.env.SKETCH_DIR){
     }
   }
 }
+test('address telemetry belongs to the validated sample',()=>{
+  const p=plan('humidity','Pico and SHT31',catalog);
+  const serial='HH SAMPLE pico\nI2C BOUND SHT31 0x45\nI2C PREFERRED_MISS SHT31 0x44\nHH SHT31 RH 48.75\nHH END';
+  assert.deepEqual(inspect(p,serial).preferred_misses,{SHT31:'0x44'});
+  for(const bad of [serial.replace('0x45','0x46'),serial.replace('0x44','0x45'),serial.replace('HH END','')]){
+    assert.equal(inspect(p,bad).values,undefined);
+  }
+  assert.deepEqual(inspect(p,serial+'\n'+sample(p)).bound_addresses,{});
+});

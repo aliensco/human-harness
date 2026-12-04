@@ -119,11 +119,16 @@ def run_arm(model, directory, harness):
                 break
             if harness:
                 result = runner.call(sid, action)
-                if action == "request_human":
-                    pin = re.search(r"module's (\w+) wire", result["instruction"])[1]
-                    observation = board.trace(pin)
+                if action in ("request_human", "check_address"):
+                    if action == "check_address":
+                        observation = "No responding device." if board.wiring != PINS else "Configured address matches."
+                        physical = False
+                    else:
+                        physical = True
+                        pin = re.search(r"module's (\w+) wire", result["instruction"])[1]
+                        observation = board.trace(pin)
                     report = runner.report(sid, result["id"], observation)
-                    actor, physical = "operator", True
+                    actor = "operator"
                     observation = [result["instruction"], observation, {"automatic_retest": report["retest"]}]
                     if report["retest"].get("values"):
                         sample = captures[-1]

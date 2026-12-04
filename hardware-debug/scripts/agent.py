@@ -4,6 +4,7 @@ from contextlib import contextmanager
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -25,6 +26,7 @@ DESCRIPTIONS = {
     "install_drivers": "Install the Arduino libraries in the selected plan after a missing-header build error.",
     "flash": "Upload the compiled artifact to the operator-selected port.",
     "read_serial": "Collect a fresh serial sample and check every expected sensor.",
+    "check_address": "Check the bus and configured driver address before tracing wires.",
     "hardware_guide": "Read the installed hardware skill, device guides and the wiring for this build.",
     "request_human": "Pause after a device diagnostic and ask for one physical observation. If a wire was traced to the wrong pin, request a correction before retesting.",
 }
@@ -107,6 +109,9 @@ def options(s):
         return ["compile"] + (["install_drivers"] if a.get("missing_header") else [])
     if not a.get("flashed"):
         return ["flash"] if a["port"] else []
+    d = a.get("diagnostic") or {}
+    if d.get("kind") == "NO DEVICE" and d["sensor"] not in a.get("address_checked", []):
+        return ["check_address"]
     if a.get("serial_repeat") or a.get("consulted"):
         if not a.get("diagnostic") or a.get("consulted"):
             return ["request_human"]
@@ -132,9 +137,55 @@ def view(s):
         reason = "The operator reported the physical step blocked or skipped."
     return {"session": s["id"], "goal": s["goal"], "board": a["plan"]["board"]["name"],
             "port": a["port"], "status": s["status"], "attempts": a["attempts"],
-            "reason": reason,
+            "diagnosis": a.get("conclusion"), "reason": reason,
             "pending": s["events"][s["pending"]-1] if s["pending"] else None,
             "last": s["events"][-1] if s["events"] else None, "tools": options(s)}
+
+
+def reported_change(request, text):
+    """Interpret only the structured before/after format for this requested check."""
+    if not request.get("check"):
+        return {}
+    pair = re.fullmatch(r"([^;\n]{1,60}) -> ([^;\n]{1,60})", text.strip())
+    if not pair:
+        return {}
+    before, after = (v.strip() for v in pair.groups())
+    def normalize(pin):
+        label = pin.casefold()
+        return "3v3" if label == "3v3(out)" else label
+    old, new = normalize(before), normalize(after)
+    allowed = {normalize(v) for v in request["targets"]}
+    if new not in allowed or old == new or old in {"", "?", "unknown", "unsure", "未知", "不清楚"}:
+        return {}
+    if request["check"] == "address" and old not in allowed:
+        return {}
+    return {"check": request["check"], "as_found": before, "corrected_to": after}
+
+
+def verification_record(s, event, parsed, retesting):
+    a = s["agent"]
+    record = {"sample_event": event["id"], "frame": parsed["evidence"],
+              "status": "recovered" if a.get("failed_read") else "working_on_first_sample",
+              "bound_addresses": parsed.get("bound_addresses", {})}
+    if parsed.get("preferred_misses"):
+        record["address_fallbacks"] = {name: {"preferred": before, "bound": parsed["bound_addresses"][name]}
+                                       for name, before in parsed["preferred_misses"].items()}
+        record["status"] = "verified_after_address_fallback"
+    if retesting and a.get("last_report"):
+        report = s["events"][a["last_report"] - 1]
+        request = s["events"][report["action"] - 1]
+        record.update(failure=a.get("failed_read"), request_event=request["id"], report_event=report["id"],
+                      instruction=request["instruction"], report=report["text"])
+        record.update(reported_change(request, report["text"]))
+        earlier = []
+        for prev in s["events"][:report["id"] - 1]:
+            if prev["kind"] == "report" and prev["outcome"] == "observed":
+                change = reported_change(s["events"][prev["action"] - 1], prev["text"])
+                if change:
+                    earlier.append({"report_event": prev["id"], **change})
+        if earlier:
+            record["earlier_reported_changes"] = earlier
+    return record
 
 
 def perform(s, name, directory):
@@ -175,11 +226,13 @@ def perform(s, name, directory):
         a["flashed"] = result["ok"]
         return result
     if name == "read_serial":
+        retesting = a.get("retest_due", False)
         previous = a.pop("serial_failure", None)
         a.update(diagnostic=None, consulted=False, serial_repeat=False, retest_due=False)
         with port_lock(a["port"]):
             response = capture(a["port"])
         if not response["ok"]:
+            a["failed_read"] = response["output"]
             a["serial_failure"] = ["transport", response["output"]]
             a["serial_repeat"] = previous == a["serial_failure"]
             return response
@@ -188,16 +241,40 @@ def perform(s, name, directory):
         if parsed.get("values"):
             event = bench.observe(s, argparse.Namespace(task=None, source="USB:" + a["port"], text=parsed["evidence"]))
             event["serial_verified"] = True
+            conclusion = verification_record(s, event, parsed, retesting)
+            a["conclusion"] = conclusion
             bench.finish(s, argparse.Namespace(outcome="met", evidence=[event["id"]], summary=json.dumps(parsed["values"])))
-            return {"ok": True, **parsed}
+            return {"ok": True, **parsed, "diagnosis": conclusion}
         lines = [line.strip() for line in raw.splitlines()]
         for sensor in p["chosen"]:
             for kind in ("NO DEVICE", "INIT ERROR", "READ ERROR"):
                 if "HH " + kind + " " + sensor["name"] in lines:
                     a["diagnostic"] = {"kind": kind, "sensor": sensor["name"]}
+        a["failed_read"] = a["diagnostic"] or raw.strip()[-500:] or "No serial data"
+        if a["diagnostic"] and any(
+            (x, y) == ("HH PROBED " + a["diagnostic"]["sensor"],
+                       "HH " + a["diagnostic"]["kind"] + " " + a["diagnostic"]["sensor"])
+            for x, y in zip(lines, lines[1:])
+        ):
+            checked = a.setdefault("address_checked", [])
+            if a["diagnostic"]["sensor"] not in checked:
+                checked.append(a["diagnostic"]["sensor"])
         a["serial_failure"] = a["diagnostic"] or ["frame", raw.strip()[-2000:]]
         a["serial_repeat"] = previous == a["serial_failure"]
         return {"ok": False, "output": raw[-2000:] or "No serial data", "diagnostic": a["diagnostic"]}
+    if name == "check_address":
+        name = a["diagnostic"]["sensor"]
+        sensor = next(d for d in p["chosen"] if d["name"] == name)
+        targets = [hex(v) for v in sensor["addr"]]
+        cn = any("\u3400" <= c <= "\u9fff" for c in s["goal"])
+        instruction = ("运行现有 I²C 扫描工具，核对 " + name + " 的驱动地址。确认器件身份且地址不符时更新驱动，恢复应用。"
+                       if cn else "Run the existing I2C scanner. Compare the driver address for " + name +
+                       " with the responding device. If identity is confirmed and the address differs, update the driver and restore the application.")
+        action = bench.request(s, argparse.Namespace(task=None, instruction=instruction, tool="I2C scanner",
+                               state="USB connected", expect="old -> new, or scan result", why="NO DEVICE on " + name))
+        action.update(check="address", targets=targets)
+        a.setdefault("address_checked", []).append(name)
+        return action
     if name == "hardware_guide":
         sensor = next(d for d in p["chosen"] if d["name"] == a["diagnostic"]["sensor"])
         a["consulted"] = True
@@ -220,15 +297,19 @@ def perform(s, name, directory):
             instruction = ("检查模块的 GND 跳线两端，回报各端引脚。" if cn else "Trace the module ground jumper and report the pin at each end.")
             expect = "both endpoint labels"
         else:
-            previous = sum(1 for e in s["events"] if e["kind"] == "request" and e["reason"].endswith("NO DEVICE on " + sensor["name"]))
+            previous = sum(1 for e in s["events"] if e["kind"] == "request" and e.get("check") != "address" and e["reason"].endswith("NO DEVICE on " + sensor["name"]))
             index = (2, 0, 3, 1)[previous % 4]
             pin, target = sensor["pins"][index], p["board"]["pins"][index]
             instruction = (("断开 USB，沿模块的 " + pin + " 信号线找到主板端，回报实际引脚；如有偏差，移到 " + target + "，再接回 USB。") if cn else
                            "Disconnect USB. Trace the module's " + pin + " wire and report the board pin. If different, move it to " + target + ". Reconnect USB for the retest.")
             expect = "board pin label (expected " + target + ")"
-        return bench.request(s, argparse.Namespace(task=None, instruction=sensor["name"] + ": " + instruction,
+        action = bench.request(s, argparse.Namespace(task=None, instruction=sensor["name"] + ": " + instruction,
                              tool="visual inspection", state="USB disconnected", expect=expect,
                              why="Firmware reported " + d["kind"] + " on " + sensor["name"]))
+        if d["kind"] == "NO DEVICE":
+            action.update(check=("power", "power", "SDA", "SCL")[index], targets=[target])
+            action["return_format"] = "as-found -> corrected pin, or observation"
+        return action
     raise ValueError("Unknown tool")
 
 
@@ -323,7 +404,7 @@ def drive(runner, sid, limit):
         state = runner.status(sid)
         if not state["tools"]:
             return state
-        if state["tools"] in (["hardware_guide"], ["request_human"]):
+        if state["tools"] in (["hardware_guide"], ["request_human"], ["check_address"]):
             runner.call(sid, state["tools"][0])
             continue
         if not base or not model:

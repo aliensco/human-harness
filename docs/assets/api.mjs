@@ -41,6 +41,19 @@ export async function intentFor(goal,inventory){
 }
 
 let pendingAction=null;
+function verifiedSummary(d){
+  if(!d)return '';
+  const lines=[];
+  if(d.report_event)lines.push((zh?'操作回报':'Operator report')+' #'+d.report_event+' · '+d.report);
+  for(const [sensor,pair] of Object.entries(d.address_fallbacks||{})){
+    lines.push(sensor+' · '+(zh?'首选地址未应答':'Preferred address did not respond')+' '+pair.preferred+' → '+pair.bound);
+  }
+  if(d.check)lines.push(d.check+' · '+d.as_found+' → '+d.corrected_to);
+  if(d.earlier_reported_changes?.length)lines.push((zh?'此前变更':'Earlier reported changes')+' · '+
+    d.earlier_reported_changes.map(c=>c.check+' '+c.as_found+' → '+c.corrected_to).join(', '));
+  lines.push((zh?'已验证样本':'Verified sample')+' #'+d.sample_event,d.frame);
+  return lines.join('\n');
+}
 async function localAction(action){
   const controls=['agent-start','agent-run','agent-status','agent-send'];
   const output=id('agent-output');
@@ -57,7 +70,7 @@ async function localAction(action){
     pendingAction=s.pending?.id;
     id('agent-human').hidden=!pendingAction;
     output.textContent=[s.session,s.goal,s.status,s.reason,s.pending?.instruction,s.pending?.return_format,r.message,
-      s.last?.text,s.last?.result?.output,s.tools?.join(' · ')].filter(Boolean).join('\n');
+      verifiedSummary(s.diagnosis),s.last?.text,s.last?.result?.output,s.tools?.join(' · ')].filter(Boolean).join('\n');
     id('agent-run').disabled=!s.tools?.length;
   }catch(e){output.textContent=e.message}
   finally{

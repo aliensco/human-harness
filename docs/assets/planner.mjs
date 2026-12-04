@@ -68,21 +68,30 @@ export function firmware(p){
   if(!p.ready)throw Error('Incomplete plan');
   const lines=['#include <Wire.h>',...p.chosen.map(d=>'#include <'+d.header+'>'),''];
   for(const [i,d] of p.chosen.entries()){
-    lines.push(d.type+' sensor'+i+';', 'uint8_t addr'+i+' = 0;');
+    const pref='HH_PREFERRED_'+d.name;
+    lines.push('#ifndef '+pref,'#define '+pref+' 0x'+d.addr[0].toString(16),'#endif',
+      'static_assert('+d.addr.map(a=>pref+' == 0x'+a.toString(16)).join(' || ')+', "Unsupported '+d.name+' address");',
+      d.type+' sensor'+i+';', 'uint8_t addr'+i+' = 0;', 'bool rebound'+i+' = false;');
   }
   lines.push('','void setup() {','  Serial.begin(115200);','  '+p.board.begin,'  Wire.setClock(100000);','}','',
     'bool responds(uint8_t address) {','  Wire.beginTransmission(address);','  return Wire.endTransmission() == 0;','}','','void loop() {');
   for(const [i,d] of p.chosen.entries()){
     const sensor='sensor'+i,addr='addr'+i;
-    lines.push('  if (!'+addr+') {','    const uint8_t candidates[] = {'+d.addr.map(a=>'0x'+a.toString(16)).join(', ')+'};','    bool ack = false;',
-      '    for (uint8_t addr : candidates) {','      if (!responds(addr)) continue;','      ack = true;',
-      '      if ('+d.init.replace('dev.',sensor+'.')+') { '+addr+' = addr; break; }','    }',
-      '    if (!'+addr+') { Serial.println(ack ? "HH INIT ERROR '+d.name+'" : "HH NO DEVICE '+d.name+'"); delay(1000); return; }','  }');
+    const pref='HH_PREFERRED_'+d.name;
+    lines.push('  if (!'+addr+') {','    const uint8_t candidates[] = {'+[pref,...d.addr.map(a=>'0x'+a.toString(16))].join(', ')+'};',
+      '    bool ack = false;', '    bool preferredAck = false;',
+      '    for (unsigned j = 0; j < sizeof(candidates); ++j) {', '      uint8_t addr = candidates[j];',
+      '      if (j && addr == '+pref+') continue;', '      if (!responds(addr)) continue;', '      ack = true;',
+      '      if (!j) preferredAck = true;',
+      '      if ('+d.init.replace('dev.',sensor+'.')+') { '+addr+' = addr; rebound'+i+' = j && !preferredAck; break; }','    }',
+      '    if (!'+addr+') { Serial.println("HH PROBED '+d.name+'"); Serial.println(ack ? "HH INIT ERROR '+d.name+'" : "HH NO DEVICE '+d.name+'"); delay(1000); return; }','  }');
   }
   lines.push('  delay(200);','  Serial.println("HH SAMPLE '+p.board.key+'");');
   for(const [i,d] of p.chosen.entries()){
     const addr='addr'+i;
-    lines.push('  if (!responds('+addr+')) { '+addr+' = 0; Serial.println("HH NO DEVICE '+d.name+'"); return; }');
+    lines.push('  if (!responds('+addr+')) { '+addr+' = 0; Serial.println("HH NO DEVICE '+d.name+'"); return; }',
+      '  Serial.print("I2C BOUND '+d.name+' 0x"); Serial.println('+addr+', HEX);',
+      '  if (rebound'+i+') { Serial.print("I2C PREFERRED_MISS '+d.name+' 0x"); Serial.println(HH_PREFERRED_'+d.name+', HEX); }');
     for(const k of d.use){
       const m=metrics[k], variable='v_'+k;
       lines.push('  float '+variable+' = sensor'+i+'.'+d.reads[k]+';',
@@ -96,13 +105,24 @@ export function sample(p){
   return ['HH SAMPLE '+p.board.key,...p.chosen.flatMap(d=>d.use.map(k=>'HH '+d.name+' '+metrics[k].key+' '+metrics[k].sample)),'HH END'].join('\n');
 }
 export function inspect(p,text){
-  let frame=null, values={}, result={};
+  let frame=null, values={}, bound={}, missed={}, result={};
   const expected=new Map(p.chosen.flatMap(d=>d.use.map(k=>[d.name+' '+metrics[k].key,k])));
   for(const line of text.split(/\r?\n/).map(l=>l.replace(/^\s*\d\d:\d\d:\d\d\.\d+\s*->\s*/,'').trim())){
-    if(!line.startsWith('HH '))continue;
-    if(line==='HH SAMPLE '+p.board.key){frame=[line];values={};result={};continue}
+    if(!line.startsWith('HH ') && !/^I2C (BOUND|PREFERRED_MISS) /.test(line))continue;
+    if(line==='HH SAMPLE '+p.board.key){frame=[line];values={};bound={};missed={};result={};continue}
     if(line==='HH END'&&frame&&Object.keys(values).length===expected.size){
-      result={values,evidence:[...frame,line].join('\n')};frame=null;continue;
+      result={values,bound_addresses:bound,preferred_misses:missed,evidence:[...frame,line].join('\n')};frame=null;continue;
+    }
+    const binding=/^I2C (BOUND|PREFERRED_MISS) (\w+) (0x[\da-fA-F]{2})$/.exec(line);
+    if(frame && binding){
+      const [,kind,name,hex]=binding, addr=hex.toLowerCase();
+      const supported=p.chosen.find(d=>d.name===name)?.addr?.includes(Number(addr));
+      if(supported && kind==='BOUND' && !bound[name]){
+        bound[name]=addr;frame.push(line);continue;
+      }
+      if(supported && kind==='PREFERRED_MISS' && bound[name] && bound[name]!==addr && !missed[name]){
+        missed[name]=addr;frame.push(line);continue;
+      }
     }
     const m=/^HH (\w+ \w+) (-?\d+(?:\.\d+)?)$/.exec(line);
     const k=m&&expected.get(m[1]);

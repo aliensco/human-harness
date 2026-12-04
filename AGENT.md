@@ -54,3 +54,9 @@ Replace SESSION and ACTION with the returned IDs. To use the exported goal and i
 | Repeated error or budget reached | Return the diagnostic and session ID. The default run budget is eight model turns, with eighteen tool attempts across a session. |
 
 编译通过、烧录成功、人工确认和真机验收分别记录。验收依据是本次串口采集到的完整测量帧。软件错误保留编译日志；固件报告地址无应答、初始化失败或读数错误时，才开放器件指南与人工检查工具。烧录中断且结果未知时，会话保留现场，检查主板后可新建会话再次指定烧录目标。
+
+### Address checks and verified repairs
+
+Generated firmware tries each sensor's preferred I²C address first. A build may override a supported preference, for example with `-DHH_PREFERRED_SHT31=0x45`. A fallback is recorded when the preferred address did not acknowledge, another supported address initialized, and a complete valid sample followed. In-frame `I2C BOUND` and `I2C PREFERRED_MISS` records keep that evidence attached to its own sample. Old samples without metadata remain valid.
+
+On a NO DEVICE diagnostic from existing firmware without a probe record, the runner requests one scanner/driver comparison per sensor before cycling through the wiring checks. Run the project's scanner, confirm device identity and restore the application before reporting. If a change was made, reply with the as-found and corrected endpoints, for example `0x44 -> 0x45` or `GP7 -> GP5`. A normal observation in free text is also accepted. The runner automatically collects a new frame. Its status and the local workbench show the report, its verification frame, and any earlier structured changes. A reported change is evidence of an intervention; identifying the sole cause of an intermittent or compound failure requires further experiments.

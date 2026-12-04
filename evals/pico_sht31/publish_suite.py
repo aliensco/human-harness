@@ -10,6 +10,39 @@ GROUPS = ("SDA", "SCL", "power", "address", "healthy")
 REPO = "https://github.com/aliensco/human-harness/blob/main/evals/pico_sht31"
 
 
+def release_scorecard(tr, reference):
+    names = [("evidence-result.json", tr("Existing fixed-address firmware", "原固定地址固件")),
+             ("managed-release.json", tr("Generated firmware · host C++", "项目生成固件 · C++ 主机执行"))]
+    headers = [tr("Firmware", "固件"), tr("Fresh RH", "新读数"), tr("Model diagnosis", "模型判对"),
+               tr("Evidence record¹", "证据记录¹"), tr("Operator requests", "请人次数"), tr("Physical visits", "上板次数")]
+    rows = []
+    for filename, label in names:
+        data = json.loads((HERE / filename).read_text(encoding="utf8"))
+        assert data["weights"] == reference["weights"]
+        assert [c["setup"] for c in data["cases"]] == [c["setup"] for c in reference["cases"]]
+        arms = [c["arms"][0] for c in data["cases"]]
+        evidence_hits = 0
+        for case, arm in zip(data["cases"], arms):
+            record = arm["incident"] or {}
+            finding = record.get("check")
+            if record.get("address_fallbacks"):
+                finding = "address"
+            elif record.get("status") == "working_on_first_sample":
+                finding = "healthy"
+            evidence_hits += bool(arm["verified_frame"]) and finding == case["setup"]["family"]
+        cells = [label, f"{sum(bool(a['verified_frame']) for a in arms)}/25",
+                 f"{sum(a['localized'] for a in arms)}/25", f"{evidence_hits}/25",
+                 str(sum(a["operator_requests"] for a in arms)), str(sum(a["hands_on"] for a in arms))]
+        rows.append("<tr>" + "".join(f"<td>{s}</td>" for s in cells) + "</tr>")
+    note = tr("¹ An accepted serial frame plus a matching recorded change, address fallback, or first-read success. "
+              "Model diagnosis is scored separately. Physical trials: 0.",
+              "¹ 证据记录按完整串口帧及相关的接线变更、地址回退或首次读取成功评分。模型自己的判断单独计分。真机试验 0 次。")
+    return ('<div class="score-scroll" tabindex="0"><table><caption>'+tr("Current release · 25 simulated installations",
+            "当前版本 · 25 组模拟布置")+'</caption><thead><tr>'+''.join(f'<th scope="col">{h}</th>'  for h in headers)+
+            "</tr></thead><tbody>"+''.join(rows)+'</tbody></table></div><p class="score-note">'+note+
+            f' <a href="{REPO}/RECOVERY.md">'+tr("Comparison and traces", "对照报告和原始记录")+'</a></p>')
+
+
 def render(data, zh):
     def tr(en, cn):
         return cn if zh else en
@@ -77,7 +110,7 @@ def render(data, zh):
     note = tr("¹ Mean physical visits per setup, including failures. Diagnosed and fresh RH are counts out of five per row. A healthy diagnosis requires a fresh sample. All readings are simulated; physical trials: 0. Address trials use an existing fixed-address sketch. The supplied sketch probes both addresses.",
               "¹ 上板次数为每组布置的平均值，包含失败案例。定位和新读数按例计数；正常对照须读到新湿度并判定正常才算判对。全部读数来自模拟，真机试验为 0 次。地址案例使用固定地址的既有固件，项目自带的示例固件会探测两个地址。")
     return (f'<section class="benchmark wrap" id="benchmark"><div class="bench-heading"><h2>{title}</h2><p>{intro}</p></div>'
-            f'<div class="score-scroll" tabindex="0"><table class="score-main"><caption>{tr("Paired simulation results", "模拟配对结果")}</caption>'
+            + release_scorecard(tr, data) + f'<div class="score-scroll" tabindex="0"><table class="score-main"><caption>{tr("Historical baseline · before address reconciliation", "历史基线 · 地址核对升级前")}</caption>'
             f'<thead><tr><th rowspan="2" scope="col">{tr("Condition", "布置")}</th><th colspan="3" scope="colgroup">{names[0]}</th>'
             f'<th colspan="3" scope="colgroup">{names[1]}</th></tr><tr>' + ''.join(f'<th scope="col">{s}</th>' for s in columns)
             + '</tr></thead><tbody>' + ''.join(rows) + f'</tbody></table></div><p>{finding}</p><p class="score-note">{note}</p>'

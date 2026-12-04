@@ -46,7 +46,7 @@ class AgentTest(unittest.TestCase):
         self.original = agent.run_cmd
         with patch.object(agent, "run_cmd", side_effect=self.compile_upload), patch.object(agent, "urlopen", side_effect=self.model), \
                 patch.dict(os.environ, MODEL_BASE_URL="http://localhost/v1", MODEL_NAME="fixture"), \
-                patch.object(agent, "capture", side_effect=[{"ok": True, "serial": "HH NO DEVICE SHT31\n"},
+                patch.object(agent, "capture", side_effect=[{"ok": True, "serial": "HH PROBED SHT31\nHH NO DEVICE SHT31\n"},
                             {"ok": True, "serial": "HH SAMPLE pico\nHH SHT31 RH 52.34\nHH END\n"}]):
             result = agent.drive(self.runner, self.sid, 8)
             self.assertIn("GP4", result["pending"]["instruction"])
@@ -65,7 +65,7 @@ class AgentTest(unittest.TestCase):
 
     def test_repeated_diagnostic_changes_tools_and_report_requires_complete_frame(self):
         self.original = agent.run_cmd
-        error = {"ok": True, "serial": "HH NO DEVICE SHT31"}
+        error = {"ok": True, "serial": "HH PROBED SHT31\nHH NO DEVICE SHT31"}
         partial = {"ok": True, "serial": "HH SAMPLE pico\nHH SHT31 RH 51.27\n"}
         with patch.object(agent, "run_cmd", side_effect=self.compile_upload), \
                 patch.object(agent, "capture", side_effect=[error, error, partial]) as capture:
@@ -86,6 +86,28 @@ class AgentTest(unittest.TestCase):
                 state = reopened.load(db, self.sid)
                 with self.assertRaisesRegex(ValueError, "verified serial"):
                     bench.finish(state, argparse.Namespace(outcome="met", evidence=[report["id"]], summary="fixed"))
+
+    def test_fixed_firmware_address_report_links_to_verified_frame(self):
+        self.original = agent.run_cmd
+        with patch.object(agent, "run_cmd", side_effect=self.compile_upload), patch.object(agent, "capture", side_effect=[
+                {"ok": True, "serial": "HH NO DEVICE SHT31"},
+                {"ok": True, "serial": "HH SAMPLE pico\nHH SHT31 RH 38.71\nHH END"}]):
+            for name in ("software_test", "compile", "flash", "read_serial"):
+                self.runner.call(self.sid, name)
+            request = self.runner.call(self.sid, "check_address")
+            report = self.runner.report(self.sid, request["id"], "0x44 -> 0x45")
+            conclusion = self.runner.status(self.sid)["diagnosis"]
+            self.assertEqual(conclusion["check"], "address")
+            self.assertEqual(conclusion["as_found"], "0x44")
+            self.assertEqual(conclusion["report_event"], report["id"])
+            self.assertGreater(conclusion["sample_event"], report["id"])
+            self.assertEqual(self.runner.status(self.sid)["status"], "met")
+
+    def test_report_requires_distinct_known_endpoints(self):
+        request = {"check": "power", "targets": ["3V3(OUT)"]}
+        for text in ("fixed", "unknown -> 3V3", "3V3 -> 3V3(OUT)", "open -> GP7"):
+            self.assertFalse(agent.reported_change(request, text))
+        self.assertEqual(agent.reported_change(request, "open -> 3V3")["as_found"], "open")
 
     def test_changed_binary_rejects_flash(self):
         self.original = agent.run_cmd

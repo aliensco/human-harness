@@ -59,8 +59,11 @@ def trial(model, directory):
             if not state["pending"]:
                 break
             pending = state["pending"]
-            pin = re.search(r"module's (\w+) wire", pending["instruction"])[1]
-            observation = fixture.trace(pin)
+            if pending.get("check") == "address":
+                observation = "No responding device."
+            else:
+                pin = re.search(r"module's (\w+) wire", pending["instruction"])[1]
+                observation = fixture.trace(pin)
             interventions.append(dict(instruction=pending["instruction"], observation=observation))
             report = runner.report(sid, pending["id"], observation)
             interventions[-1]["automatic_retest"] = report["retest"]

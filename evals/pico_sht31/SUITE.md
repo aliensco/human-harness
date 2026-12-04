@@ -2,6 +2,8 @@
 
 This simulation measures first-pass diagnosis and recovery with the released Human Harness tool surface and the same local model acting without tools. Results appear on the [English homepage](https://aliensco.github.io/human-harness/#benchmark) and [中文主页](https://aliensco.github.io/human-harness/zh/#benchmark). The case manifest, grounded observations and all model calls are in [suite-result.json](suite-result.json).
 
+The following results describe commit [cc1f563](https://github.com/aliensco/human-harness/tree/cc1f563). The [current recovery comparison](RECOVERY.md) measures the updated runner.
+
 ## Observed results
 
 | Five pairs per condition | Direct correct / visits / fresh frames | Harness correct / visits / fresh frames |

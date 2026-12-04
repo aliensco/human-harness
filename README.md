@@ -44,7 +44,7 @@ Copy [hardware-debug/](hardware-debug/) into your firmware project's `.agents/sk
 
 ## Same-model hardware benchmark
 
-[25 blinded Pico/SHT31 pairs](evals/pico_sht31/SUITE.md) · [Paired Pico/SHT31 trial and raw traces](evals/pico_sht31/RESULTS.md) · [Reproduction protocol](evals/pico_sht31/README.md). The report scores fault localization, operator requests, physical interventions and fresh readings separately for simulation and hardware.
+[Current repair and address-recovery scores](evals/pico_sht31/RECOVERY.md) · [25 blinded Pico/SHT31 pairs](evals/pico_sht31/SUITE.md) · [Paired Pico/SHT31 trial and raw traces](evals/pico_sht31/RESULTS.md) · [Reproduction protocol](evals/pico_sht31/README.md). The report scores fault localization, operator requests, physical interventions and fresh readings separately for simulation and hardware.
 
 ## Verify and contribute
 
