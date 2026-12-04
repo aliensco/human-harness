@@ -10,6 +10,18 @@ import device_library
 
 
 class LibraryTest(unittest.TestCase):
+    def test_temperature_recipe_and_firmware_match_the_public_workflow(self):
+        for file in ("temperature-kit.json", "balcony_temperature/balcony_temperature.ino"):
+            self.assertEqual((ROOT / "docs/assets" / file).read_text(encoding="utf8"),
+                             (device_library.BUNDLE.parent / file).read_text(encoding="utf8"))
+        for goal in ("我想测阳台温度", "Measure the temperature on my balcony"):
+            plan = device_library.plan_goal(goal)["assembly"]
+            self.assertEqual(plan["nodes"][1]["parent"], plan["nodes"][0]["key"])
+            self.assertEqual(len(plan["links"]), 4)
+        for goal in ("measure water temperature", "测量湿度"):
+            with self.assertRaises(ValueError):
+                device_library.plan_goal(goal)
+
     def test_website_and_installed_library_match_the_maintained_guides(self):
         web = json.loads((ROOT / "docs/assets/devices.json").read_text(encoding="utf8"))
         self.assertEqual(web, list(device_library.index().values()))

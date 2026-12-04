@@ -1,0 +1,33 @@
+{
+  "board": "ESP32-DevKitC V4 (ESP32-WROOM-32)",
+  "module": "Adafruit BME280 · PID 2652",
+  "controller": "espressif,esp32-i2c",
+  "sensor": "bosch,bme280",
+  "bus": "i2c",
+  "boardUrl": "https://docs.espressif.com/projects/esp-idf/en/latest/esp32/hw-reference/esp32/get-started-devkitc.html",
+  "moduleUrl": "https://learn.adafruit.com/adafruit-bme280-humidity-barometric-pressure-temperature-sensor-breakout/pinouts",
+  "pins": [
+    [
+      "3V3",
+      "VIN",
+      "power"
+    ],
+    [
+      "GND",
+      "GND",
+      "power"
+    ],
+    [
+      "GPIO21",
+      "SDI / SDA",
+      "gpio"
+    ],
+    [
+      "GPIO22",
+      "SCK / SCL",
+      "clock"
+    ]
+  ],
+  "goalPattern": "温度|气温|冷热|多少度|几度|temperature|how (?:hot|cold|warm)|thermometer",
+  "excludePattern": "水温|体温|土温|土壤|烤箱|水下|aquarium|oven|water temp|body temp|soil temp|thermocouple|ds18b20|dht\\d|raspberry|arduino uno|esp32[- ]?[sc][236]|树莓派|体感温度|冰箱|refrigerator|鱼缸|泳池|swimming pool|pico|stm32|uno r[34]"
+}

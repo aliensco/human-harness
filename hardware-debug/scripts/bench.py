@@ -304,6 +304,8 @@ def parser():
     commands = cli.add_subparsers(dest="command", required=True)
     command = commands.add_parser("find-device", help="search the bundled device library")
     command.add_argument("query", type=nonempty)
+    command = commands.add_parser("plan-goal", help="match an ambient temperature goal to a wired kit and firmware")
+    command.add_argument("goal", type=nonempty)
     command = commands.add_parser("device-guide", help="read a device guide from the bundled library")
     command.add_argument("device")
     command = commands.add_parser("assemble", help="attach a board assembly to the active session")
@@ -394,7 +396,9 @@ def main():
         if args.command == "device-guide":
             sys.stdout.buffer.write(device_library.guide(args.device).encode("utf8"))
             return 0
-        if args.command == "find-device":
+        if args.command == "plan-goal":
+            result = device_library.plan_goal(args.goal)
+        elif args.command == "find-device":
             result = device_library.search(args.query)
         elif args.command == "list" and not path.is_file():
             result = []

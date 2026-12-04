@@ -1,6 +1,6 @@
 [![Human Harness — build hardware with an AI teammate](docs/assets/repository-cover.png)](https://aliensco.github.io/human-harness/)
 
-[**Try the interactive bench**](https://aliensco.github.io/human-harness/#bench) · [中文项目主页](https://aliensco.github.io/human-harness/zh/) · [Installation](#work-on-a-board) · [MIT license](LICENSE)
+[**Build a balcony thermometer**](https://aliensco.github.io/human-harness/#build) · [体验阳台测温](https://aliensco.github.io/human-harness/zh/#build) · [Bench simulator](https://aliensco.github.io/human-harness/#bench) · [Installation](#work-on-a-board) · [MIT license](LICENSE)
 
 Human Harness helps you bring up your first hardware project and reproduce it on a second board. You choose what success looks like. Your coding agent handles the firmware and logs, then asks for a specific physical check when it needs your hands.
 

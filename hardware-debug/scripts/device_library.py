@@ -1,5 +1,6 @@
 """Offline guides and board assembly validation shared by the bench commands."""
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 import zipfile
@@ -24,6 +25,26 @@ def guide(part):
         raise ValueError(f"Unknown device: {part}")
     with zipfile.ZipFile(BUNDLE) as bundle:
         return bundle.read(row["slug"] + ".md").decode("utf8")
+
+
+def plan_goal(goal):
+    profile = json.loads(BUNDLE.with_name("temperature-kit.json").read_bytes())
+    if (not re.search(profile["goalPattern"], goal, re.I)
+            or re.search(profile["excludePattern"], goal, re.I)):
+        raise ValueError("The guided kit covers ambient air temperature with ESP32-DevKitC V4 and BME280.")
+    plan = validate({
+        "format": "human-harness/assembly/v1", "board": profile["board"],
+        "nodes": [
+            dict(key="U1", device=profile["controller"], parent="", bus=""),
+            dict(key="U2", device=profile["sensor"], parent="U1", bus=profile["bus"]),
+        ],
+        "links": [{"from": "@board", "to": "U2", "kind": kind, "detail": f"{pin} → {target}"}
+                  for pin, target, kind in profile["pins"]],
+    })
+    sketch = BUNDLE.parent / "balcony_temperature" / "balcony_temperature.ino"
+    return dict(goal=goal, module=profile["module"], assembly=plan, firmware=str(sketch),
+                pinouts=[profile["boardUrl"], profile["moduleUrl"]],
+                acceptance="HH BME280 OK 0x76 or 0x77 followed by HH TEMP_C from the physical sensor")
 
 
 def validate(plan):

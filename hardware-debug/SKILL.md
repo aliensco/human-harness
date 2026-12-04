@@ -11,6 +11,8 @@ For hands-on work in a project, use [the bench harness](references/bench-harness
 
 ## Work the bench loop
 
+For a balcony or room air temperature goal, run `python scripts/bench.py plan-goal "<user goal>"` from this skill. Check the proposed board and breakout against the user's hardware, attach the returned assembly to their session, and use the included Arduino sketch. Guide wiring with USB unplugged, then upload and capture serial at 115200 baud. Record the sensor identification and temperature together with their source. A simulated example is practice. A physical acceptance check requires a reading from the user's board.
+
 For a multi-device project, use the [assembly workflow](references/assembly.md). Import a supplied assembly or build it from the actual BOM, board revision, firmware and wiring evidence. Use the built-in device library for the controller and its peripherals. Trace failures along their recorded bus, supply or signal relationships, then verify the application end to end.
 
 1. Inspect available code, board docs, wiring descriptions, photos and logs. Look for relevant earlier observations in `.hardware-debug/cases/` before asking the user to repeat work. Establish the exact symptom and what was actually run. Ask for a missing detail only when it changes the next action.
