@@ -2,6 +2,19 @@
 
 This simulation measures first-pass diagnosis and recovery with the released Human Harness tool surface and the same local model acting without tools. Results appear on the [English homepage](https://aliensco.github.io/human-harness/#benchmark) and [中文主页](https://aliensco.github.io/human-harness/zh/#benchmark). The case manifest, grounded observations and all model calls are in [suite-result.json](suite-result.json).
 
+## Observed results
+
+| Five pairs per condition | Direct correct / visits / fresh frames | Harness correct / visits / fresh frames |
+| --- | ---: | ---: |
+| SDA wiring | 0 / 24 / 0 | 3 / 5 / 5 |
+| SCL wiring | 0 / 24 / 0 | 0 / 15 / 5 |
+| Supply or ground open | 0 / 24 / 0 | 1 / 14 / 5 |
+| Fixed driver address mismatch | 0 / 24 / 0 | 0 / 20 / 0 |
+| Working control | 3 / 24 / 3 | 5 / 0 / 5 |
+| **All 25** | **3 / 120 / 3** | **9 / 54 / 20** |
+
+Visits in this table are totals, including failed attempts. The direct arm delegated 267 actions to the simulated operator, including the 120 visits. The Harness arm delegated 54 actions, all physical visits. Eleven Harness trials ended with valid humidity but an incorrect final classification. In the five address trials the direct arm never selected its scan action; the Harness arm checked four wires per trial without resolving the mismatch. Physical trials conducted: zero.
+
 ## Case design
 
 Five setups in each of five families yield 25 pairs (50 independent simulated installations). Each family uses the same five humidity values and the same alternating configured addresses. SDA and SCL each have three wrong GPIO destinations and an open lead at either end. Supply faults include an open VIN lead at either end, an open ground return at either end and an isolated supply rail. Address cases use both mismatch directions between 0x44 and 0x45, repeated at different humidity setpoints. Healthy controls vary configured address and humidity. These are five families with within-family variants, not 25 independent failure mechanisms.

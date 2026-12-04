@@ -38,3 +38,28 @@ main.field{padding:clamp(32px,5vw,80px) 0 clamp(20px,3vw,44px)}
 @keyframes trace-signal{to{stroke-dashoffset:-9.6}}
 @keyframes probe-ring{from{transform:scale(1);opacity:.85}to{transform:scale(2.4);opacity:0}}
 @media(prefers-reduced-motion:reduce){.plate-photo{transform:rotate(-9deg);transition:none}.tour-running .signal-traces path,.tour-running .locator:after{animation:none}}
+
+.benchmark { color:var(--ink); padding:clamp(3rem,7vw,6rem) 0; }
+.benchmark h2 { font:500 clamp(2rem,4.2vw,4rem)/1.08 var(--serif); letter-spacing:-.035em; margin:0; }
+.benchmark .bench-heading { margin-bottom:2rem; }
+.benchmark .bench-heading p,.benchmark .score-note { color:#4d5048; max-width:70ch; }
+.benchmark .score-scroll { overflow-x:auto; }
+.benchmark table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+.benchmark caption { text-align:left; font-weight:650; padding-bottom:.7rem; }
+.benchmark td,.benchmark th { padding:.65rem .8rem; border-bottom:1px solid var(--rule); text-align:left; }
+.benchmark thead { background:#f0eee6; }
+.benchmark .score-main td,.benchmark .score-main thead th:not(:first-child) { text-align:center; }
+.benchmark .score-main tbody tr:last-child { background:#e8eae1; font-weight:700; }
+.benchmark .score-main td:nth-child(5),.benchmark .score-main th[scope=colgroup] { border-left:1px solid var(--rule); }
+.benchmark .score-note { font-size:.92rem; }
+.benchmark h3 { margin:2rem 0 .65rem; }
+.benchmark summary { padding:.65rem 0; cursor:pointer; font-weight:600; }
+.benchmark details { border-bottom:1px solid var(--rule); }
+.benchmark details table { font-size:.9rem; }
+.benchmark .score-links a { color:var(--rust); text-decoration:underline; text-underline-offset:.2em; }
+@media(max-width:700px){.benchmark table{min-width:36rem}.benchmark td,.benchmark th{padding:.5rem}}
+@media(max-width:480px){
+  header{display:block;position:relative}
+  header nav{display:flex;flex-wrap:wrap;gap:.4rem .9rem;margin-top:.7rem}
+  header nav a.language{position:absolute;top:1.35rem;right:0}
+}
