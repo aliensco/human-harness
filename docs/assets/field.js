@@ -17,6 +17,7 @@
     for(const [key,value] of Object.entries({x,y,size}))root.style.setProperty('--pin-'+key,value+'%');
     buttons.forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)));
     caption.textContent=label;
+    root.querySelector('.pin-label').textContent=['RP2040','USB','GP4 / GP5'][i];
   }
   function stop(){
     clearTimeout(timer);timer=null;
