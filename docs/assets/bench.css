@@ -1,0 +1,31 @@
+#bench{--bench-rule:#c8c3b8;background:#f6f4ee;color:#262721;padding:clamp(40px,5vw,76px) 0}
+.bench-heading{display:grid;grid-template-columns:1.15fr .85fr;gap:8%;align-items:end}
+#bench .big,#bench .evidence h3{font:400 clamp(2.8rem,5.4vw,5rem)/1.05 var(--serif);letter-spacing:-.055em;margin:0}
+#bench .desc{max-width:45ch;color:#55554c;line-height:1.55;margin:0 0 .2rem}
+#bench #casebar{gap:0;flex-wrap:nowrap;border-block:1px solid var(--bench-rule);margin:clamp(20px,3vw,38px) 0 0}
+#bench #casebar button{flex:1;text-align:left;background:transparent;color:#59594f;padding:14px clamp(8px,1.5vw,20px);border:0;border-radius:0;font-size:.93rem}
+#bench #casebar button+button{border-left:1px solid var(--bench-rule)}
+#bench #casebar button[aria-pressed=true]{background:#ebe4d7;box-shadow:inset 0 -3px #a13d22;color:#702f1c}
+#bench #casebar i{font:600 .79rem monospace;letter-spacing:0;margin-right:.7em}
+#bench .console{background:transparent;border:0;box-shadow:none;border-radius:0;padding:clamp(22px,3vw,38px) 0;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:clamp(22px,5vw,75px);align-items:center}
+#bench .instrument{align-self:stretch;justify-content:center;position:relative;border:1px solid #aaa599;border-radius:9px;padding:clamp(17px,2.3vw,32px);color:#30312b;background:linear-gradient(135deg,#e7e4db,#d8d5ca);box-shadow:inset 0 1px #fff,0 4px 0 -1px #c4c0b4}
+#bench .insthead{font:600 .78rem/1.4 ui-monospace,Consolas,monospace;letter-spacing:.04em}
+#bench .insthead span:last-child{font-size:.68rem}.instrument .led{background:#a84628}
+#bench .lcd{margin:15px 0 13px;background:#262b27;color:#ffcd83;border:4px solid #454842;border-radius:5px;padding:clamp(14px,2vw,26px);box-shadow:0 1px 0 #fff9}
+#bench #displayType{font-size:.7rem;color:#e5c79b;letter-spacing:.12em}
+#bench .digits{align-items:baseline;gap:8px}#bench .digits b{font:500 clamp(2.3rem,4.5vw,4.7rem)/1.3 ui-monospace,Consolas,monospace;letter-spacing:-.075em}#bench #unit{color:#eddabc;font:.85rem monospace}
+#bench .scale{margin-top:5px;background:repeating-linear-gradient(90deg,#8d856c 0 1px,transparent 1px 9px);border-color:#706f5c;height:6px}
+#bench .meterfoot{font-size:.65rem;color:#58574d}.meterfoot span{display:flex;align-items:center;gap:6px}.meterfoot span::before{content:'';width:9px;height:9px;border-radius:50%;background:#252623;border:3px solid #807e73}.meterfoot span:last-child::before{border-color:#ad5940}
+#bench .operate{padding:2px 0;min-width:0}
+#bench #phase{background:none;border:0;padding:0;color:#934226;font:600 .76rem/1.5 ui-monospace,Consolas,monospace}
+#bench #taskTitle{font:500 clamp(1.6rem,2.7vw,2.55rem)/1.13 var(--serif);letter-spacing:-.035em;margin:.45rem 0 .65rem}
+#bench #instruction{color:#474940;max-width:57ch;margin:0 0 1.15rem;line-height:1.55}
+#bench #options button{border:1px solid #918b7e;background:#fffdf8;border-radius:3px;color:#282922;font-weight:550;padding:9px 14px;transition:background .15s}
+#bench #options button:hover{background:#efe4d6;border-color:#a13d22}#bench .secondary{gap:18px;margin-top:14px}
+#bench .secondary button,#bench #download{border:0;border-radius:0;color:#5a5046;background:none;font-size:.84rem;padding:3px 0;text-decoration:underline;text-underline-offset:4px}
+#bench button:hover:not(:disabled){outline:none;color:#84351f}#bench button:focus-visible{outline:2px solid #964123;outline-offset:2px}
+#bench .evidence{border:0;border-top:1px solid #716e62;border-radius:0;background:transparent;margin:0;padding:22px 0 0;grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:clamp(22px,5vw,75px)}
+#bench .evidence h3{font-size:1.75rem}#bench #count{vertical-align:super;color:#8a4b31;font:.73rem monospace}#bench .evidence p{color:#57594e;margin:.5rem 0;font-size:.94rem}
+#bench #record{padding-left:1.7em}#record li::marker{color:#905035;font: .8rem monospace}#bench #record li{padding:5px 0 8px;border-color:var(--bench-rule);color:#57584f}#bench #record strong{font-weight:600;color:#272924}
+@media(max-width:740px){.bench-heading,#bench .console,#bench .evidence{grid-template-columns:1fr;gap:18px}#bench .desc{max-width:48ch}#bench #casebar button{text-align:center;font-size:.82rem;padding:11px 4px}#bench #casebar i{display:none}#bench .lcd{margin:11px 0}#bench .digits b{font-size:2.8rem}#bench .evidence{gap:10px}}
+@media(prefers-reduced-motion:reduce){#bench #options button{transition:none}}
