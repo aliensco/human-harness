@@ -42,6 +42,10 @@ Copy [hardware-debug/](hardware-debug/) into your firmware project's `.agents/sk
 | Improve the next check | A reviewed case, its replay score and a reversible policy version. [Learning loop](hardware-debug/references/replay.md) |
 | Reproduce a build | A portable recipe with the board revision, firmware, wiring, configuration and acceptance check. Each target unit collects fresh evidence. [Board handoff](hardware-debug/references/bench-harness.md#verify-a-second-board) |
 
+## Same-model hardware benchmark
+
+[Paired Pico/SHT31 trial and raw traces](evals/pico_sht31/RESULTS.md) · [Reproduction protocol](evals/pico_sht31/README.md). The report scores fault localization, operator requests, physical interventions and fresh readings separately for simulation and hardware.
+
 ## Verify and contribute
 
 Run `python -B -X utf8 -m unittest discover -s evals -v` to exercise the local runtime. When contributing a hardware case, include the board revision, the failing check, a measurement, what changed, and the repeat of the original check. [Replay fixtures](evals/README.md) · [Research and evaluation design](docs/design.md)
