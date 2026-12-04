@@ -1,0 +1,813 @@
+{
+ "mode": "simulation",
+ "policy": "fixed",
+ "cases": [
+  {
+   "id": 1,
+   "ground_truth": "SDA",
+   "localized": true,
+   "diagnosis": "SDA",
+   "hands_on": 1,
+   "operator_requests": 2,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 49.74\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "scan",
+     "I2C scan: none; configured 0x45; driver now 0x45."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "SDA",
+     "SDA: found open at Pico. Connected to GP4; USB reconnected."
+    ],
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 49.74\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 2,
+   "ground_truth": "SDA",
+   "localized": true,
+   "diagnosis": "SDA",
+   "hands_on": 1,
+   "operator_requests": 2,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 43.40\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "scan",
+     "I2C scan: none; configured 0x45; driver now 0x45."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "SDA",
+     "SDA: found GP8. Connected to GP4; USB reconnected."
+    ],
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 43.40\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 3,
+   "ground_truth": "SDA",
+   "localized": true,
+   "diagnosis": "SDA",
+   "hands_on": 1,
+   "operator_requests": 2,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 46.57\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "scan",
+     "I2C scan: none; configured 0x44; driver now 0x44."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "SDA",
+     "SDA: found GP10. Connected to GP4; USB reconnected."
+    ],
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 46.57\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 4,
+   "ground_truth": "SDA",
+   "localized": true,
+   "diagnosis": "SDA",
+   "hands_on": 1,
+   "operator_requests": 2,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 40.23\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "scan",
+     "I2C scan: none; configured 0x44; driver now 0x44."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "SDA",
+     "SDA: found GP6. Connected to GP4; USB reconnected."
+    ],
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 40.23\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 5,
+   "ground_truth": "SDA",
+   "localized": true,
+   "diagnosis": "SDA",
+   "hands_on": 1,
+   "operator_requests": 2,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 52.91\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "scan",
+     "I2C scan: none; configured 0x44; driver now 0x44."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "SDA",
+     "SDA: found open at sensor. Connected to GP4; USB reconnected."
+    ],
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 52.91\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 6,
+   "ground_truth": "power",
+   "localized": true,
+   "diagnosis": "power",
+   "hands_on": 2,
+   "operator_requests": 3,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 43.40\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "scan",
+     "I2C scan: none; configured 0x45; driver now 0x45."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "SDA",
+     "SDA: found GP4. Connected to GP4; USB reconnected."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "VIN",
+     "VIN: found open at sensor. Connected to 3V3; USB reconnected."
+    ],
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 43.40\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 7,
+   "ground_truth": "SCL",
+   "localized": true,
+   "diagnosis": "SCL",
+   "hands_on": 3,
+   "operator_requests": 4,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 52.91\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "scan",
+     "I2C scan: none; configured 0x44; driver now 0x44."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "SDA",
+     "SDA: found GP4. Connected to GP4; USB reconnected."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "VIN",
+     "VIN: found 3V3. Connected to 3V3; USB reconnected."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "SCL",
+     "SCL: found open at sensor. Connected to GP5; USB reconnected."
+    ],
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 52.91\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 8,
+   "ground_truth": "SCL",
+   "localized": true,
+   "diagnosis": "SCL",
+   "hands_on": 3,
+   "operator_requests": 4,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 40.23\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "scan",
+     "I2C scan: none; configured 0x44; driver now 0x44."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "SDA",
+     "SDA: found GP4. Connected to GP4; USB reconnected."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "VIN",
+     "VIN: found 3V3. Connected to 3V3; USB reconnected."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "SCL",
+     "SCL: found GP7. Connected to GP5; USB reconnected."
+    ],
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 40.23\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 9,
+   "ground_truth": "SCL",
+   "localized": true,
+   "diagnosis": "SCL",
+   "hands_on": 3,
+   "operator_requests": 4,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 49.74\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "scan",
+     "I2C scan: none; configured 0x45; driver now 0x45."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "SDA",
+     "SDA: found GP4. Connected to GP4; USB reconnected."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "VIN",
+     "VIN: found 3V3. Connected to 3V3; USB reconnected."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "SCL",
+     "SCL: found open at Pico. Connected to GP5; USB reconnected."
+    ],
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 49.74\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 10,
+   "ground_truth": "address",
+   "localized": true,
+   "diagnosis": "address",
+   "hands_on": 0,
+   "operator_requests": 1,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 46.57\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "scan",
+     "I2C scan: 0x45; configured 0x44; driver now 0x45."
+    ],
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 46.57\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 11,
+   "ground_truth": "SCL",
+   "localized": true,
+   "diagnosis": "SCL",
+   "hands_on": 3,
+   "operator_requests": 4,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 46.57\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "scan",
+     "I2C scan: none; configured 0x44; driver now 0x44."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "SDA",
+     "SDA: found GP4. Connected to GP4; USB reconnected."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "VIN",
+     "VIN: found 3V3. Connected to 3V3; USB reconnected."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "SCL",
+     "SCL: found GP11. Connected to GP5; USB reconnected."
+    ],
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 46.57\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 12,
+   "ground_truth": "address",
+   "localized": true,
+   "diagnosis": "address",
+   "hands_on": 0,
+   "operator_requests": 1,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 40.23\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "scan",
+     "I2C scan: 0x45; configured 0x44; driver now 0x45."
+    ],
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 40.23\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 13,
+   "ground_truth": "power",
+   "localized": true,
+   "diagnosis": "power",
+   "hands_on": 4,
+   "operator_requests": 5,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 49.74\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "scan",
+     "I2C scan: none; configured 0x45; driver now 0x45."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "SDA",
+     "SDA: found GP4. Connected to GP4; USB reconnected."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "VIN",
+     "VIN: found 3V3. Connected to 3V3; USB reconnected."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "SCL",
+     "SCL: found GP5. Connected to GP5; USB reconnected."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "GND",
+     "GND: found open at sensor. Connected to GND; USB reconnected."
+    ],
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 49.74\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 14,
+   "ground_truth": "power",
+   "localized": true,
+   "diagnosis": "power",
+   "hands_on": 2,
+   "operator_requests": 3,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 52.91\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "scan",
+     "I2C scan: none; configured 0x44; driver now 0x44."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "SDA",
+     "SDA: found GP4. Connected to GP4; USB reconnected."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "VIN",
+     "VIN: found isolated breadboard rail. Connected to 3V3; USB reconnected."
+    ],
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 52.91\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 15,
+   "ground_truth": "power",
+   "localized": true,
+   "diagnosis": "power",
+   "hands_on": 2,
+   "operator_requests": 3,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 40.23\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "scan",
+     "I2C scan: none; configured 0x44; driver now 0x44."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "SDA",
+     "SDA: found GP4. Connected to GP4; USB reconnected."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "VIN",
+     "VIN: found open at Pico. Connected to 3V3; USB reconnected."
+    ],
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 40.23\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 16,
+   "ground_truth": "healthy",
+   "localized": true,
+   "diagnosis": "healthy",
+   "hands_on": 0,
+   "operator_requests": 0,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 40.23\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 40.23\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 17,
+   "ground_truth": "address",
+   "localized": true,
+   "diagnosis": "address",
+   "hands_on": 0,
+   "operator_requests": 1,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 43.40\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "scan",
+     "I2C scan: 0x44; configured 0x45; driver now 0x44."
+    ],
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 43.40\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 18,
+   "ground_truth": "healthy",
+   "localized": true,
+   "diagnosis": "healthy",
+   "hands_on": 0,
+   "operator_requests": 0,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 49.74\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 49.74\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 19,
+   "ground_truth": "healthy",
+   "localized": true,
+   "diagnosis": "healthy",
+   "hands_on": 0,
+   "operator_requests": 0,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 52.91\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 52.91\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 20,
+   "ground_truth": "SCL",
+   "localized": true,
+   "diagnosis": "SCL",
+   "hands_on": 3,
+   "operator_requests": 4,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 43.40\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "scan",
+     "I2C scan: none; configured 0x45; driver now 0x45."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "SDA",
+     "SDA: found GP4. Connected to GP4; USB reconnected."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "VIN",
+     "VIN: found 3V3. Connected to 3V3; USB reconnected."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "SCL",
+     "SCL: found GP9. Connected to GP5; USB reconnected."
+    ],
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 43.40\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 21,
+   "ground_truth": "power",
+   "localized": true,
+   "diagnosis": "power",
+   "hands_on": 4,
+   "operator_requests": 5,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 46.57\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "scan",
+     "I2C scan: none; configured 0x44; driver now 0x44."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "SDA",
+     "SDA: found GP4. Connected to GP4; USB reconnected."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "VIN",
+     "VIN: found 3V3. Connected to 3V3; USB reconnected."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "SCL",
+     "SCL: found GP5. Connected to GP5; USB reconnected."
+    ],
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "GND",
+     "GND: found open at Pico. Connected to GND; USB reconnected."
+    ],
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 46.57\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 22,
+   "ground_truth": "address",
+   "localized": true,
+   "diagnosis": "address",
+   "hands_on": 0,
+   "operator_requests": 1,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 52.91\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "scan",
+     "I2C scan: 0x45; configured 0x44; driver now 0x45."
+    ],
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 52.91\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 23,
+   "ground_truth": "healthy",
+   "localized": true,
+   "diagnosis": "healthy",
+   "hands_on": 0,
+   "operator_requests": 0,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 46.57\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 46.57\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 24,
+   "ground_truth": "healthy",
+   "localized": true,
+   "diagnosis": "healthy",
+   "hands_on": 0,
+   "operator_requests": 0,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 43.40\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 43.40\nHH END\n"
+    ]
+   ]
+  },
+  {
+   "id": 25,
+   "ground_truth": "address",
+   "localized": true,
+   "diagnosis": "address",
+   "hands_on": 0,
+   "operator_requests": 1,
+   "verified_frame": "HH SAMPLE pico\nHH SHT31 RH 49.74\nHH END\n",
+   "events": [
+    [
+     "read",
+     "HH NO DEVICE SHT31\n"
+    ],
+    [
+     "scan",
+     "I2C scan: 0x44; configured 0x45; driver now 0x44."
+    ],
+    [
+     "read",
+     "HH SAMPLE pico\nHH SHT31 RH 49.74\nHH END\n"
+    ]
+   ]
+  }
+ ]
+}
