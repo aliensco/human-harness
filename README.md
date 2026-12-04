@@ -1,5 +1,8 @@
 [![Human Harness — build hardware with an AI teammate](docs/assets/repository-cover.png)](https://aliensco.github.io/human-harness/)
 
+**Bridge the last mile between software and hardware AGI.**  
+打通软件和硬件 AGI 的最后一公里。
+
 [**Build a balcony thermometer**](https://aliensco.github.io/human-harness/#build) · [体验阳台测温](https://aliensco.github.io/human-harness/zh/#build) · [Bench simulator](https://aliensco.github.io/human-harness/#bench) · [Installation](#work-on-a-board) · [MIT license](LICENSE)
 
 Human Harness helps you bring up your first hardware project and reproduce it on a second board. You choose what success looks like. Your coding agent handles the firmware and logs, then asks for a specific physical check when it needs your hands.

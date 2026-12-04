@@ -59,3 +59,7 @@ footer {color:#445b4a}
 .stages a:hover {border-color:#ca793e}
 .stages b {font-size:1.3rem}.stages span {color:#455e50}
 @media(max-width:700px){.stages{grid-template-columns:1fr;gap:0}.hero h1{font-size:clamp(3.5rem,12vw,5rem)}}
+
+.hero h1.mission {font-size:clamp(2.75rem,4.9vw,4.85rem);line-height:1.06;letter-spacing:-.055em;text-wrap:balance}
+:lang(zh-CN) .hero h1.mission {line-height:1.16;letter-spacing:-.035em}
+.hero h1.mission span {display:inline-block}
