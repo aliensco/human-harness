@@ -39,6 +39,10 @@ function show(n){
   if(n>0&&n<4)tools.append(button(t('Back','上一步'),()=>show(n-1),true));
   if(n===0){
     heading(p.goal);
+    for(const id of p.vendorTools){
+      const a=link(id==='arduino-cloud'?t('Connect Arduino Cloud MCP','接入 Arduino Cloud MCP'):t('Read the official Jetson device inspection skill','读取 Jetson 官方设备检查技能'),'#'+id);
+      body.append(a);
+    }
     if(p.candidates.length){
       const group=el('p',t('Guides matching your description: ','描述中匹配到的器件指南：'));
       for(const row of p.candidates){group.append(guideLink(row),document.createTextNode(' '))}

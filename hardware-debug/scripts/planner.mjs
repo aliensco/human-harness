@@ -57,7 +57,11 @@ export function plan(goal,inventory,catalog,suggested=[]){
   const peers=[...new Map([...candidates,...(boardStatus==='listed'&&refs.has(board.host)?[refs.get(board.host)]:[])].map(r=>[r.id,r])).values()];
   const interfaces=peers.flatMap(host=>peers.filter(client=>client!==host).flatMap(client=>
     client.client.filter(bus=>host.host.includes(bus)).map(bus=>({host:host.id,client:client.id,bus}))));
-  return {goal,inventory,board,boardStatus,chosen,wanted,candidates:candidates.slice(0,30),interfaces,ready:supported&&!!chosen.length&&!remaining.size,
+  const vendorTools=[];
+  const jetson=/jetson|jetpack|l4t/i.test(text);
+  if(jetson) vendorTools.push('jetson-device-info');
+  if(/arduino[ -]*(?:iot[ -]*)?cloud|arduino\s*云/i.test(text)) vendorTools.push('arduino-cloud');
+  return {goal,inventory,vendorTools,board,boardStatus,chosen,wanted,candidates:candidates.slice(0,30),interfaces,ready:(!jetson||boardStatus==='listed')&&supported&&!!chosen.length&&!remaining.size,
     assembly:{format:'human-harness/assembly/v1',board:board.name,nodes,links}};
 }
 export function firmware(p){

@@ -11,6 +11,10 @@ For hands-on work in a project, use [the bench harness](references/bench-harness
 
 ## Work the bench loop
 
+When the operator names Jetson, JetPack or L4T, use NVIDIA's bundled [jetson-print-device-info](references/official/jetson-print-device-info/SKILL.md) on the Jetson target to capture the module, kernel, release and power mode. Record the returned baseline as a bench observation with its target and source. Upstream snapshot: [NVIDIA/skills at 64080b8](https://github.com/NVIDIA/skills/tree/64080b8393eae955fd5deba57e37f2d5f18b33c7/skills/jetson-print-device-info). The skill is copied unchanged; its license files accompany it.
+
+For Arduino Cloud projects, discover the `arduino-cloud` tools exposed by the operator's MCP client. Use the connected account to inspect the named Thing and its reported values when relevant. Record timestamps and identify the observation as cloud telemetry. For local flash or direct serial acceptance, use the local bench tools. If the connector is unavailable, use the [Arduino setup instructions](https://docs.arduino.cc/arduino-cloud/developer-tools/mcp-installation/). A project-scoped Claude Code configuration ships at the repository root.
+
 On a local tool-enabled bench, use `scripts/agent.py` to run the shared project sketch through software tests, compile, upload and fresh serial verification. Start with the operator's goal, inventory and selected port. Use `tools SESSION` for available function schemas and `call SESSION TOOL` to execute one, or `run SESSION` with a configured tool-calling model. When the session has a pending request, give its physical instruction to the operator. Record their observation with `report SESSION ACTION TEXT` and resume the same session. Read the actual tool result before asking for a hardware check.
 
 For a goal with an inventory, use `python scripts/bench.py plan-goal "<goal>" --inventory "<boards and sensors>"` (Node.js 22+). This uses the homepage planner. Check missing parts and exact models with the operator, use the returned assembly and sketch together, and verify a complete serial sample covering all requested readings.

@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "arduino-cloud": {
+      "type": "http",
+      "url": "https://api2.arduino.cc/mcp",
+      "oauth": {
+        "clientId": "X62NtK1cUJy3OomZReAbLC7WMdodg8ZX",
+        "callbackPort": 8765,
+        "authServerMetadataUrl": "https://login.arduino.cc/.well-known/oauth-authorization-server"
+      }
+    }
+  }
+}

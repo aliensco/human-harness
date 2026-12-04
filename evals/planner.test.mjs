@@ -8,6 +8,12 @@ const catalog=JSON.parse(await readFile(new URL('devices.json',assets)));
 test('browser and installed planner use identical profiles',async()=>{
   assert.equal(await readFile(new URL('planner.mjs',assets),'utf8'),await readFile(new URL('../hardware-debug/scripts/planner.mjs',import.meta.url),'utf8'));
 });
+test('route cloud telemetry and Jetson target inspection',()=>{
+  const cloud=plan('Log temperature in Arduino Cloud','Pico and SHT31',catalog);
+  assert.deepEqual(cloud.vendorTools,['arduino-cloud']);assert.equal(cloud.ready,true);
+  const target=plan('检查设备温度','Jetson Orin',catalog);
+  assert.deepEqual(target.vendorTools,['jetson-device-info']);assert.equal(target.ready,false);
+});
 test('match inventory, buy the missing module and verify one coherent sample',()=>{
   const p=plan('我想测阳台温湿度和光照','Pico、SHT31，但没有 BH1750',catalog);
   assert.equal(p.board.key,'pico');assert.equal(p.boardStatus,'listed');

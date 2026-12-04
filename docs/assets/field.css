@@ -29,3 +29,12 @@ main.field{padding:clamp(32px,5vw,80px) 0 clamp(20px,3vw,44px)}
 #part-caption{grid-column:1/-1;color:#d8e2d9;font-size:.9rem;line-height:1.5;margin:0;min-height:3em}.plate-credit{text-align:right;color:#686c62;font:.67rem/1.6 ui-monospace,Consolas,monospace;margin-top:8px}.plate-credit a{text-decoration:underline}
 @media(max-width:800px){.opening{grid-template-columns:1fr;gap:24px}.opening-copy h1{max-width:20ch}.opening-copy p{max-width:52ch;margin:14px 0 18px}.plate{min-height:0;max-height:315px}.plate-photo{max-width:530px}.opening-copy h1{font-size:clamp(2.45rem,7.7vw,3.65rem)}main.field{padding-top:28px}.specimen figcaption{padding:15px 15px 0}.specimen-notes{padding:12px 15px}.hero-links{gap:16px}}
 @media(prefers-reduced-motion:reduce){.locator{transition:none}}
+.plate-photo{transform:translateX(var(--pan,0%)) rotate(-9deg) scale(var(--zoom,1));transition:transform 1.35s cubic-bezier(.24,.7,.23,1)}
+.plate .signal-traces{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.signal-traces path{fill:none;stroke:#ffd099;stroke-width:.48;opacity:0;stroke-dasharray:1.4 1;transition:opacity .45s}
+.specimen[data-shot="1"] .signal-traces path:first-child,.specimen[data-shot="2"] .signal-traces path:last-child{opacity:.9}
+.tour-running .signal-traces path{animation:trace-signal 1.6s linear infinite}
+.tour-running .locator:after{content:'';position:absolute;inset:-2px;border:1px solid #ffd1a7;border-radius:50%;animation:probe-ring 2s ease-out infinite}
+@keyframes trace-signal{to{stroke-dashoffset:-9.6}}
+@keyframes probe-ring{from{transform:scale(1);opacity:.85}to{transform:scale(2.4);opacity:0}}
+@media(prefers-reduced-motion:reduce){.plate-photo{transform:rotate(-9deg);transition:none}.tour-running .signal-traces path,.tour-running .locator:after{animation:none}}

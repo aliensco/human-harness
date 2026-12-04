@@ -50,6 +50,12 @@ Run the same Node command behind your HTTPS reverse proxy or Node hosting servic
 
 ## HTTP interface
 
+### Official hardware integrations
+
+The repository's [project MCP configuration](.mcp.json) registers Arduino's hosted Streamable HTTP endpoint with Claude Code. Open the repository in the MCP client, enable the project server and complete Arduino OAuth. An eligible plan or Space is required. For Codex CLI, follow Arduino's client-specific instructions, including its fixed callback port. Cloud tools run in the authenticated MCP client. The local bench runner continues to handle firmware uploads and USB measurements. [Arduino MCP installation](https://docs.arduino.cc/arduino-cloud/developer-tools/mcp-installation/)
+
+The planner returns matching identifiers in `plan.vendorTools`. The bundled NVIDIA skill provides target-side Jetson inspection and is accessible from both homepages and the installed hardware-debug skill. [Official upstream snapshot](https://github.com/NVIDIA/skills/tree/64080b8393eae955fd5deba57e37f2d5f18b33c7/skills/jetson-print-device-info)
+
 For local tool calling, enable the bench runner and open **Local tool runner / 本机工具执行** under Connect API. The same local service exposes `POST /v1/agent/start`, `run`, `status` and `report` under the `/v1/agent/` prefix. [Setup, hardware selection and loop behavior](AGENT.md)
 
 - `GET /v1/health` returns the service version, catalog count and configured model ID.

@@ -1,40 +1,34 @@
 (() => {
-  const root = document.querySelector('.specimen');
-  const buttons = [...root.querySelectorAll('[data-part]')];
-  const tour = root.querySelector('.tour');
-  const caption = root.querySelector('#part-caption');
-  const zh = document.documentElement.lang.startsWith('zh');
-  const parts = [
-    [49,51,23,caption.textContent],
-    [92,50,19,zh?'通过 USB 上传固件，并把串口读数送回电脑。':'Upload firmware over USB and send serial readings back to the bench computer.'],
-    [68,17,13,zh?'在本项目的 Pico 方案中，GP4 接 SDA，GP5 接 SCL。':'In our Pico builds, GP4 carries SDA and GP5 carries SCL to the sensor.']
+  const root=document.querySelector('.specimen');
+  const buttons=[...root.querySelectorAll('[data-part]')],tour=root.querySelector('.tour');
+  const caption=root.querySelector('#part-caption'),zh=document.documentElement.lang.startsWith('zh');
+  const shots=[
+    {x:49,y:51,pan:'0%',zoom:1.07,label:'RP2040',text:caption.textContent},
+    {x:92,y:50,pan:'-8%',zoom:1.16,label:'USB',text:zh?'通过 USB 上传固件，并把串口读数送回电脑。':'USB carries the firmware to the board and serial readings back to the computer.'},
+    {x:68,y:17,pan:'-3%',zoom:1.12,label:'GP4 / GP5',text:zh?'GP4 与 GP5 构成 I²C 接口，主板通过它读取传感器。':'GP4 and GP5 carry the I²C bus that connects the board to its sensor.'}
   ];
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let active=0, timer=null;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let active=0, play=!reduced.matches, visible=false, timer;
   function select(i){
-    active=i;
-    const [x,y,size,label]=parts[i];
-    for(const [key,value] of Object.entries({x,y,size}))root.style.setProperty('--pin-'+key,value+'%');
-    buttons.forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)));
-    caption.textContent=label;
-    root.querySelector('.pin-label').textContent=['RP2040','USB','GP4 / GP5'][i];
+    active=i;const shot=shots[i];
+    root.style.setProperty('--pin-x',shot.x+'%');root.style.setProperty('--pin-y',shot.y+'%');
+    root.style.setProperty('--pan',shot.pan);root.style.setProperty('--zoom',shot.zoom);
+    root.dataset.shot=i;
+    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+    root.querySelector('.pin-label').textContent=shot.label;
+    caption.textContent=shot.text;
   }
-  function stop(){
-    clearTimeout(timer);timer=null;
-    tour.setAttribute('aria-pressed','false');
-    tour.textContent=zh?'播放导览 ▷':'Play walkthrough ▷';
+  function sync(){
+    clearTimeout(timer);
+    const running=play&&visible&&!document.hidden;
+    root.classList.toggle('tour-running',running);
+    tour.setAttribute('aria-pressed',String(play));
+    tour.textContent=play?(zh?'暂停 Ⅱ':'Pause Ⅱ'):(zh?'播放 ▷':'Play ▷');
+    if(running)timer=setTimeout(()=>{select((active+1)%shots.length);sync()},3800);
   }
-  function advance(){
-    if(active===parts.length-1){stop();return}
-    select(active+1);timer=setTimeout(advance,2600);
-  }
-  buttons.forEach((button,i)=>button.addEventListener('click',()=>{stop();select(i)}));
-  tour.addEventListener('click',()=>{
-    if(timer){stop();return}
-    select(0);tour.setAttribute('aria-pressed','true');
-    tour.textContent=zh?'暂停导览 Ⅱ':'Pause walkthrough Ⅱ';
-    timer=setTimeout(advance,1800);
-  });
-  reduced.addEventListener('change',stop);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()});
+  buttons.forEach((b,i)=>b.onclick=()=>{play=false;select(i);sync()});
+  tour.onclick=()=>{play=!play;sync()};
+  new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync()},{threshold:.15}).observe(root);
+  reduced.addEventListener('change',()=>{play=!reduced.matches;sync()});
+  document.addEventListener('visibilitychange',sync);select(0);sync();
 })();
