@@ -82,3 +82,45 @@ export function localProjectPatch(message, context) {
   }
   return changes;
 }
+const partFields = {
+  length: '长度', width: '宽度', height: '高度', detail: '壁厚', material: '材料', shape: '形状'
+};
+const shapeNames = { tray:'开口外壳', solid:'实心板', panel:'四孔安装面板', outline:'矩形面板' };
+const absent = '—';
+
+function row(key, label, before, after) {
+  return before === after ? [] : [{ key, label, before: before ?? absent, after: after ?? absent }];
+}
+
+function signal(plan, index) {
+  if (!plan?.ready) return undefined;
+  return plan.chosen.map(d => plan.board.pins[index]+' → '+d.name+' '+d.pins[index]).join('；');
+}
+
+export function previewDiff(key, before, after) {
+  if (key === 'hardware') {
+    const devices = value => value?.ready ? value.chosen.map(d=>d.name).join('、') : undefined;
+    return [
+      ...row('board','主板',before?.ready?before.board.name:undefined,after?.ready?after.board.name:undefined),
+      ...row('devices','传感器',devices(before),devices(after)),
+      ...['供电','地线','SDA','SCL'].flatMap((label,index)=>row(label,label,signal(before,index),signal(after,index))),
+      ...row('metrics','测量项',before?.ready?before.wanted.map(k=>metricNames[k] ?? k).join('、'):undefined,
+        after?.ready?after.wanted.map(k=>metricNames[k] ?? k).join('、'):undefined),
+      ...row('inventory','待核对的器件',needs(before),needs(after))
+    ];
+  }
+  const labels = { ...partFields, ...(key==='cnc'?{height:'板厚',detail:'孔径'}:{}) };
+  function value(part, field) {
+    if (!part || (field==='detail' && !['tray','panel'].includes(part.shape))) return undefined;
+    if (field==='shape') return shapeNames[part.shape];
+    return typeof part[field]==='number' && Number.isFinite(part[field]) ? part[field]+' mm' : part[field] ?? undefined;
+  }
+  return Object.entries(labels).flatMap(([field,label])=>row(field,label,value(before,field),value(after,field)));
+}
+
+const metricNames = {temp:'温度',humidity:'湿度',pressure:'气压',light:'照度'};
+function needs(plan) {
+  if (!plan?.ready) return undefined;
+  return [plan.boardStatus==='listed'?'':plan.board.name,
+    ...plan.chosen.filter(device=>device.status!=='listed').map(device=>device.name)].filter(Boolean).join('、') || '无';
+}

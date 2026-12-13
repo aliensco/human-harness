@@ -52,6 +52,13 @@
     <nav class="project-nav" aria-label="项目内容">
       <a href="#hardware">接线</a><a href="#print">3D 打印</a><a href="#cnc">CNC</a><a href="#handoff">开工交接</a>
     </nav>
+    <section id="project-changes" class="project-changes" aria-labelledby="change-title" hidden>
+      <div class="change-header">
+        <h2 id="change-title">上次修改</h2>
+        <button id="undo-change" type="button">撤销上次修改</button>
+      </div>
+      <div id="change-list"></div>
+    </section>
     <details id="project-edit">
       <summary>编辑项目愿望和器件</summary>
       <form id="brief" class="brief">

@@ -1,6 +1,6 @@
 import { plan, firmware, inspect, recognize } from './planner.mjs';
 import { validate, stl, svg, holes } from './geometry.mjs';
-import { materials, sections, mergePart } from './project-changes.mjs';
+import { materials, sections, mergePart, previewDiff } from './project-changes.mjs';
 
 const $ = id => document.getElementById(id);
 const el = (tag, text = '') => Object.assign(document.createElement(tag), { textContent: text });
@@ -152,6 +152,7 @@ function renderPart(key) {
   }
   for (const [spec,name] of specs) {
     const label=el('label',name);
+    label.dataset.field=spec;
     const input=Object.assign(el('input'),{type:'number',step:'any',value:part[spec]??''});
     input.addEventListener('input',()=>{part[spec]=input.valueAsNumber;edited();});
     label.append(input);fields.append(label);
@@ -160,7 +161,7 @@ function renderPart(key) {
   select.replaceChildren(...materials[key].map(name => new Option(name)));
   select.value = part.material;
   select.addEventListener('change',()=>{part.material=select.value;edited();});
-  const label=el('label','材料');label.append(select);fields.append(label);
+  const label=el('label','材料');label.dataset.field='material';label.append(select);fields.append(label);
   target.append(el('strong',names[part.shape]),canvas,fields,errors);
   confirmed=checkbox(target,key,key==='print'?'已核对尺寸、壁厚和打印材料':'已核对板厚、轮廓和刀具可达性');
   errors.textContent=validate(part);draw(canvas,part);
@@ -213,12 +214,96 @@ export function projectContext() {
   });
 }
 
-export function startLocalProject(wish) {
-  if (!state.wish) {
-    state=createProject(wish,state.stock);
-    render();
-    return {changed: [...Object.keys(state.parts).map(key=>sections[key]), ...(electronics?.ready?[sections.hardware]:[])], rejected:[]};
+function snapshotModule(key) {
+  return structuredClone(key==='hardware'
+    ? { goal: state.hardwareGoal ?? state.wish, stock: state.stock, serial: state.serial || '', confirmed: Boolean(state.checks.hardware) }
+    : { part: state.parts[key] ?? null, confirmed: Boolean(state.checks[key]) });
+}
+
+function restoreModule(key, snapshot) {
+  if (snapshot.confirmed) state.checks[key]=true;
+  else delete state.checks[key];
+  if (key==='hardware') {
+    state.hardwareGoal=snapshot.goal;
+    state.stock=snapshot.stock;
+    state.serial=snapshot.serial;
+    $('stock').value=state.stock;
+    electronics=electronicsFor(snapshot.goal,snapshot.stock);
+    renderElectronics();
+  } else {
+    if (snapshot.part) state.parts[key]=snapshot.part;
+    else delete state.parts[key];
+    renderPart(key);
   }
+}
+
+function renderChanges() {
+  const changes=state.lastEdit?.modules ?? [];
+  $('project-changes').hidden=!changes.length;
+  $('change-list').replaceChildren();
+  for (const key of Object.keys(sections)) {
+    $(key).classList.remove('recent-change');
+    for (const field of $(key).querySelectorAll('.recent-field')) field.classList.remove('recent-field');
+  }
+  for (const {key,rows} of changes) {
+    $(key).classList.add('recent-change');
+    const group=el('div');
+    const heading=el('a',sections[key]);
+    heading.href='#'+key;
+    group.append(heading);
+    const table=el('table');
+    const head=el('thead');
+    const headRow=el('tr');
+    for (const text of ['项目','修改前','修改后']) {
+      const th=el('th',text);
+      th.scope='col';
+      headRow.append(th);
+    }
+    head.append(headRow);
+    table.append(head);
+    const body=el('tbody');
+    for (const diff of rows) {
+      const line=el('tr');
+      const rowTitle=el('th',diff.label);
+      rowTitle.scope='row';
+      line.append(rowTitle,el('td',diff.before),el('td',diff.after));
+      body.append(line);
+      $(key).querySelector('[data-field="'+diff.key+'"]')?.classList.add('recent-field');
+    }
+    table.append(body);
+    group.append(table);
+    $('change-list').append(group);
+  }
+}
+
+$('undo-change').addEventListener('click',()=>{
+  const edit=state.lastEdit;
+  if (!edit) return;
+  const restored=[], skipped=[];
+  for (const change of edit.modules) {
+    const {key,before,after}=change;
+    if (JSON.stringify(snapshotModule(key))!==JSON.stringify(after)) {
+      skipped.push(sections[key]);
+      continue;
+    }
+    restoreModule(key,before);
+    restored.push(sections[key]);
+  }
+  if (!skipped.length && state.wish===edit.wishAfter) {
+    state.wish=edit.wishBefore;
+    $('wish').value=state.wish;
+  }
+  delete state.lastEdit;
+  state.lastUpdated='';
+  const message=[restored.length?'已撤销 · '+restored.join('、'):'',
+    skipped.length?'有后续手动操作，已保留 · '+skipped.join('、'):''].filter(Boolean).join('。');
+  showProjectHeader();
+  $('preview-status').textContent=message;
+  renderChanges();
+  updateHandoff();
+});
+
+export function startLocalProject(wish) {
   const base=projectContext();
   const candidate=createProject(wish,state.stock);
   const patch=Object.fromEntries(Object.entries(candidate.parts).filter(([key])=>!base.parts[key])
@@ -228,16 +313,18 @@ export function startLocalProject(wish) {
 }
 
 export function applyProjectPatch(patch, base, summary) {
-  const changed=[], rejected=[];
+  const changed=[], rejected=[], modules=[];
+  const wishBefore=state.wish;
   for (const [key,update] of Object.entries(patch)) {
     try {
+      const before=snapshotModule(key);
       if (key==='hardware') {
         const current=projectContext().hardware;
         if (JSON.stringify(current)!==JSON.stringify(base.hardware)) throw new Error('等待回复期间已有手动修改');
         if (!update || typeof update!=='object' || Array.isArray(update) ||
             !Object.keys(update).length || Object.keys(update).some(field=>!['goal','stock','board','sensor'].includes(field)) ||
             Object.values(update).some(value=>typeof value!=='string' || value.length>700)) throw new Error('器件更新格式无效');
-        const goal=update.goal?.trim() || state.hardwareGoal || state.wish;
+        const goal=update.goal?.trim() || (state.hardwareGoal ?? state.wish);
         const stock=update.stock ?? state.stock;
         const next=electronicsFor(goal,stock);
         if (!next?.ready || (update.board && next.board.key!==update.board) ||
@@ -245,6 +332,7 @@ export function applyProjectPatch(patch, base, summary) {
           throw new Error('当前器件配置无法生成匹配的接线和固件');
         }
         const changedHardware=hardwareSignature(electronics)!==hardwareSignature(next);
+        const rows=previewDiff(key,electronics,next);
         if (changedHardware) {
           delete state.checks.hardware;
           state.serial='';
@@ -256,6 +344,7 @@ export function applyProjectPatch(patch, base, summary) {
         if (changedHardware) {
           renderElectronics();
           changed.push(sections.hardware);
+          modules.push({key,before,after:snapshotModule(key),rows});
         }
       } else if (key==='print' || key==='cnc') {
         const previous=state.parts[key];
@@ -265,6 +354,7 @@ export function applyProjectPatch(patch, base, summary) {
         delete state.checks[key];
         renderPart(key);
         changed.push(sections[key]);
+        modules.push({key,before,after:snapshotModule(key),rows:previewDiff(key,previous,updated)});
       }
     } catch (error) {
       rejected.push(sections[key]+' · '+error.message);
@@ -276,7 +366,9 @@ export function applyProjectPatch(patch, base, summary) {
       $('wish').value=state.wish;
     }
     state.lastUpdated=changed.join('、');
+    state.lastEdit={modules,wishBefore,wishAfter:state.wish};
     showProjectHeader();
+    renderChanges();
   }
   if (changed.length) updateHandoff();
   else persist();
@@ -286,9 +378,9 @@ export function applyProjectPatch(patch, base, summary) {
 function render() {
   $('wish').value=state.wish;
   $('stock').value=state.stock;
-  electronics=electronicsFor(state.hardwareGoal || state.wish,state.stock);
+  electronics=electronicsFor(state.hardwareGoal ?? state.wish,state.stock);
   showProjectHeader();
-  renderElectronics();renderPart('print');renderPart('cnc');updateHandoff();
+  renderElectronics();renderPart('print');renderPart('cnc');renderChanges();updateHandoff();
 }
 
 $('brief').addEventListener('submit', event => {
