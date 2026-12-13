@@ -8,6 +8,10 @@
 
 <h1 align="center">Human Harness</h1>
 
+<h2 align="center"><a href="https://github.com/aliensco/human-harness/releases/download/v0.1.0/Human-Harness-0.1.0-Windows-x64.zip">↓ 下载桌面版 · Windows x64</a></h2>
+
+<p align="center">便携 ZIP，约 159 MB。解压整个文件夹后，双击 <code>Human Harness.exe</code>。 <a href="https://github.com/aliensco/human-harness/releases">所有版本</a></p>
+
 <h3 align="center">打通软件和硬件 AGI 的最后一公里</h3>
 
 <p align="center">
@@ -16,12 +20,6 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/aliensco/human-harness/releases/download/v0.1.0/Human-Harness-0.1.0-Windows-x64.zip"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%E6%A1%8C%E9%9D%A2%E7%89%88-Windows%20x64%20%C2%B7%20ZIP-1C6B4A?style=for-the-badge" alt="下载桌面版 · Windows x64 ZIP"></a>
-  <br>下载后解压整个文件夹，再双击 <code>Human Harness.exe</code>。
-</p>
-
-<p align="center">
-  <a href="desktop/README.md"><img alt="Windows 桌面端" src="https://img.shields.io/badge/Desktop-Windows-27614A?style=for-the-badge"></a>
   <a href="API.md"><img alt="支持自部署模型 API" src="https://img.shields.io/badge/Model_API-Self--hosted-295167?style=for-the-badge"></a>
   <a href="catalog/README.md"><img alt="1,590 份器件指南" src="https://img.shields.io/badge/Device_library-1%2C590_guides-37664E?style=for-the-badge"></a>
   <a href="LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/badge/License-MIT-464D49?style=for-the-badge"></a>
@@ -30,13 +28,15 @@
 <p align="center">
   <strong><a href="https://aliensco.github.io/human-harness/zh/">项目网站</a></strong> ·
   <strong><a href="https://aliensco.github.io/human-harness/zh/#bench">模拟工作台</a></strong> ·
-  <strong><a href="desktop/README.md">桌面端安装</a></strong> ·
+  <strong><a href="desktop/README.md">桌面使用说明</a></strong> ·
   <strong><a href="evals/pico_sht31/RECOVERY.md">评测结果</a></strong>
 </p>
 
 ## 快速开始
 
-在仓库根目录运行：
+[下载 Windows x64 便携版](https://github.com/aliensco/human-harness/releases/download/v0.1.0/Human-Harness-0.1.0-Windows-x64.zip)，解压后打开 `Human Harness.exe`。
+
+从源码开发时，在仓库根目录运行：
 
 ```sh
 npm ci

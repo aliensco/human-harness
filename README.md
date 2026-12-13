@@ -8,6 +8,10 @@
 
 <h1 align="center">Human Harness</h1>
 
+<h2 align="center"><a href="https://github.com/aliensco/human-harness/releases/download/v0.1.0/Human-Harness-0.1.0-Windows-x64.zip">↓ Download desktop app · Windows x64</a></h2>
+
+<p align="center">Portable ZIP, approx. 159 MB. Extract the whole folder and open <code>Human Harness.exe</code>. <a href="https://github.com/aliensco/human-harness/releases">All releases</a></p>
+
 <h3 align="center">Bridge the last mile between software and hardware AGI.</h3>
 
 <p align="center">
@@ -16,12 +20,6 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/aliensco/human-harness/releases/download/v0.1.0/Human-Harness-0.1.0-Windows-x64.zip"><img src="https://img.shields.io/badge/Download%20desktop%20app-Windows%20x64%20%C2%B7%20ZIP-1C6B4A?style=for-the-badge" alt="Download desktop app · Windows x64 ZIP"></a>
-  <br>Extract the ZIP, then open <code>Human Harness.exe</code>.
-</p>
-
-<p align="center">
-  <a href="desktop/README.md"><img alt="Desktop · Windows" src="https://img.shields.io/badge/Desktop-Windows-27614A?style=for-the-badge"></a>
   <a href="API.md"><img alt="Model API · Self-hosted" src="https://img.shields.io/badge/Model_API-Self--hosted-295167?style=for-the-badge"></a>
   <a href="catalog/README.md"><img alt="Device library · 1,590 guides" src="https://img.shields.io/badge/Device_library-1%2C590_guides-37664E?style=for-the-badge"></a>
   <a href="LICENSE"><img alt="License · MIT" src="https://img.shields.io/badge/License-MIT-464D49?style=for-the-badge"></a>
@@ -30,7 +28,7 @@
 <p align="center">
   <strong><a href="https://aliensco.github.io/human-harness/">Project site</a></strong> ·
   <strong><a href="https://aliensco.github.io/human-harness/#bench">Bench simulator</a></strong> ·
-  <strong><a href="desktop/README.md">Desktop setup</a></strong> ·
+  <strong><a href="desktop/README.md">Desktop guide</a></strong> ·
   <strong><a href="evals/pico_sht31/RECOVERY.md">Benchmark results</a></strong>
 </p>
 
@@ -41,7 +39,9 @@
 
 ## Quick start
 
-Run the desktop workbench from the repository root.
+[Download the portable Windows x64 app](https://github.com/aliensco/human-harness/releases/download/v0.1.0/Human-Harness-0.1.0-Windows-x64.zip), extract it, and open `Human Harness.exe`.
+
+For development from source, run the workbench from the repository root.
 
 ```sh
 npm ci

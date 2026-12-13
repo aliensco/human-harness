@@ -65,3 +65,7 @@ main.field{padding:clamp(32px,5vw,80px) 0 clamp(20px,3vw,44px)}
 }
 
 @media(max-width:740px){header nav a.fabrication-link{display:none}}
+
+.hero-download{display:grid;justify-items:start;flex-basis:100%;gap:5px}
+.hero-download a.field-action{border-bottom:0}
+.hero-download small{color:#555e54;font-size:.78rem}
