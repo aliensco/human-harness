@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f3ee">
+<title>制造工作台 · Human Harness</title>
+<link rel="stylesheet" href="../assets/make.css">
+<script type="module" src="../assets/make.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="../zh/"><img src="../assets/human-harness-logo.png" alt="" width="32" height="32">Human Harness</a>
+  <nav aria-label="页面导航"><a href="../zh/">项目主页</a><a href="#workspace" aria-current="page">制造工作台</a></nav>
+  <a class="github" href="https://github.com/aliensco/human-harness">GitHub ↗</a>
+</header>
+<main id="workspace">
+  <section class="intro">
+    <div><p class="eyebrow"><span></span> HUMAN HARNESS FABRICATION</p><h1>从许愿，到做出来<span>。</span></h1></div>
+    <p>写下你想做的东西，把它变成可调整的零件方案。确认尺寸后，带着图纸或模型去制造。</p>
+  </section>
+  <ol class="steps" aria-label="制造流程">
+    <li aria-current="step"><span>01</span>描述愿望</li><li><span>02</span>调整规格</li><li><span>03</span>导出制造任务</li>
+  </ol>
+  <section class="work">
+    <form class="controls" id="brief">
+      <h2>你想做什么？</h2>
+      <label class="sr" for="wish">零件愿望</label>
+      <textarea id="wish" rows="3" maxlength="600" placeholder="例如，做一个 80 × 55 × 24 mm 的桌面收纳盒。"></textarea>
+      <div class="examples" aria-label="填入示例"><button type="button" data-example="tray">桌面收纳盒</button><button type="button" data-example="panel">四孔安装面板</button></div>
+      <fieldset><legend>制造工艺</legend>
+        <div class="choices">
+          <label><input type="radio" name="process" value="print" checked><span><b>3D 打印</b><small>开口盒与实心板</small></span></label>
+          <label><input type="radio" name="process" value="cnc"><span><b>CNC 切割</b><small>二维板材轮廓</small></span></label>
+        </div>
+      </fieldset>
+      <button class="primary" type="submit">生成方案 <span aria-hidden="true">↗</span></button>
+      <p id="brief-note" class="note" role="status"></p>
+    </form>
+    <section class="preview" aria-labelledby="preview-title">
+      <header><div><p class="mono">零件预览</p><h2 id="preview-title">桌面收纳盒</h2></div><span id="preview-mode" class="tag">3D 打印</span></header>
+      <canvas id="part-view" width="900" height="490" aria-label="零件示意图，尺寸见规格区" role="img"></canvas>
+      <footer><span id="dimensions">80 × 55 × 24 mm</span><button id="view" type="button" aria-pressed="false">切换俯视图</button></footer>
+    </section>
+  </section>
+  <div class="lower">
+    <form id="specs" autocomplete="off">
+      <h2>零件规格</h2>
+      <div class="spec-grid">
+        <label>长度 · mm <input name="length" type="number" required min="10" max="1000" step="0.1"></label>
+        <label>宽度 · mm <input name="width" type="number" required min="10" max="1000" step="0.1"></label>
+        <label id="height-label">高度 · mm <input name="height" type="number" required min="1" max="500" step="0.1"></label>
+        <label id="detail-label"><span>壁厚 · mm</span><input name="detail" type="number" required min="0.8" max="100" step="0.1"></label>
+        <label>材料 <select name="material" id="material"></select></label>
+      </div>
+      <p class="note" id="spec-note" role="status"></p>
+    </form>
+    <section class="delivery">
+      <h2>制造任务</h2>
+      <p id="handoff"></p>
+      <div class="downloads"><button type="button" id="geometry" class="primary">下载 STL ↓</button><button type="button" id="job">导出任务 JSON ↓</button></div>
+      <p id="feedback" class="note" role="status"></p>
+      <p class="note">任务保存在当前浏览器。开工前，在切片软件或 CAM 中确认参数和设备。</p>
+    </section>
+  </div>
+</main>
+<footer class="bottom"><a href="../zh/">Human Harness</a><span>从电子原型到实体零件</span></footer>
+</body>
+</html>

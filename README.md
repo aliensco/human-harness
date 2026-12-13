@@ -1,5 +1,7 @@
 [![Human Harness — build hardware with an AI teammate](docs/assets/repository-cover.png)](https://aliensco.github.io/human-harness/)
 
+[Windows desktop workbench](desktop/README.md) combines electronics, 3D printing and CNC in one project with a single build handoff.
+
 **Bridge the last mile between software and hardware AGI.**  
 打通软件和硬件 AGI 的最后一公里。
 

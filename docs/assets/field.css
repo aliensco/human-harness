@@ -63,3 +63,5 @@ main.field{padding:clamp(32px,5vw,80px) 0 clamp(20px,3vw,44px)}
   header nav{display:flex;flex-wrap:wrap;gap:.4rem .9rem;margin-top:.7rem}
   header nav a.language{position:absolute;top:1.35rem;right:0}
 }
+
+@media(max-width:740px){header nav a.fabrication-link{display:none}}

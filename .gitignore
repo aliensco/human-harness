@@ -1,3 +1,6 @@
 __pycache__/
 *.py[cod]
 .hardware-debug/runs/
+
+/node_modules/
+/dist-desktop/

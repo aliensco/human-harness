@@ -1,0 +1,15 @@
+{
+  "name": "human-harness",
+  "productName": "Human Harness",
+  "version": "0.1.0",
+  "private": true,
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "desktop": "electron .",
+    "desktop:package": "electron-packager . --platform=win32 --out=dist-desktop/workspace --asar --ignore=^/dist-desktop --ignore=^/catalog --ignore=^/evals --ignore=^/examples --ignore=^/hardware-debug --ignore=^/tools"
+  },
+  "devDependencies": {
+    "@electron/packager": "20.3.1",
+    "electron": "45.7.0"
+  }
+}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Human Harness · 开工台</title>
+<link rel="stylesheet" href="../assets/workspace.css">
+<script type="module" src="../assets/workspace.mjs"></script>
+</head>
+<body>
+<aside>
+  <a class="brand" href="#top"><img src="../assets/human-harness-logo.png" alt="">Human Harness</a>
+  <nav aria-label="工作区">
+    <a href="#brief">项目愿望</a>
+    <a href="#hardware">电子硬件</a>
+    <a href="#print">3D 打印</a>
+    <a href="#cnc">CNC 切割</a>
+    <a href="#handoff">开工交接</a>
+  </nav>
+  <a class="repo" href="https://github.com/aliensco/human-harness">GitHub ↗</a>
+</aside>
+<main id="top">
+  <header><div><p class="kicker">HUMAN HARNESS / WORKBENCH</p><h1>从许愿到开工</h1></div><p>从器件、固件到结构件，在一个项目里把图纸和开工条件备齐。</p></header>
+  <form id="brief" class="brief">
+    <label for="wish">你想做什么？</label>
+    <textarea id="wish" maxlength="700" rows="3" required></textarea>
+    <label for="stock">手头的器件 <small>选填</small></label>
+    <input id="stock" maxlength="500" placeholder="例如 Raspberry Pi Pico、SHT31">
+    <div class="brief-actions"><button type="submit" class="primary">生成项目方案 ↗</button><button type="button" id="example">填入温湿度站示例</button></div>
+    <p id="planning" class="note" role="status"></p>
+  </form>
+  <section class="grid" aria-label="项目工艺">
+    <article id="hardware"><div class="card-head"><h2>电子硬件</h2><span class="tag">接线 / 固件</span></div><div class="card-body"></div></article>
+    <article id="print"><div class="card-head"><h2>3D 打印</h2><span class="tag">STL</span></div><div class="card-body"></div></article>
+    <article id="cnc"><div class="card-head"><h2>CNC 切割</h2><span class="tag">SVG</span></div><div class="card-body"></div></article>
+  </section>
+  <section id="handoff" class="handoff">
+    <div><p class="kicker">PROJECT HANDOFF</p><h2>开工交接</h2><p id="ready"></p><ul id="checklist"></ul></div>
+    <div><button id="export" class="primary" type="button" disabled>导出开工包 ↓</button><p id="export-result" role="status"></p></div>
+  </section>
+</main>
+</body>
+</html>
