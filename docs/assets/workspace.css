@@ -40,3 +40,10 @@ summary{cursor:pointer;font-weight:600}
 #change-list td:last-child{background:#e8f2e7;color:#244e3b;font-weight:650}
 .grid article.recent-change{border-color:#749982}
 .fields label.recent-field input,.fields label.recent-field select{border-color:#749982;background:#edf5eb}
+
+.change-round{border:1px solid #cbd7c8;border-radius:9px;padding:7px 9px;background:#fffefa}
+.change-round summary strong{font-size:.85rem;margin-right:9px}
+.change-round summary span{color:var(--muted);font-size:.82rem;overflow-wrap:anywhere}
+.change-actions{display:flex;gap:7px;margin:7px 0}
+.change-actions button{font-size:.82rem;color:var(--green)}
+.change-round table{margin-bottom:6px}

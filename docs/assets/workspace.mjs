@@ -1,6 +1,6 @@
 import { plan, firmware, inspect, recognize } from './planner.mjs';
 import { validate, stl, svg, holes } from './geometry.mjs';
-import { materials, sections, mergePart, previewDiff } from './project-changes.mjs';
+import { materials, sections, mergePart, previewDiff, historyUnits, replayModule } from './project-changes.mjs';
 
 const $ = id => document.getElementById(id);
 const el = (tag, text = '') => Object.assign(document.createElement(tag), { textContent: text });
@@ -14,6 +14,12 @@ try {
   const saved = JSON.parse(localStorage.getItem('hh-workspace-v1'));
   if (typeof saved?.wish === 'string' && typeof saved.stock === 'string' && saved.parts && saved.checks) state = saved;
 } catch {}
+if (!Array.isArray(state.history)) {
+  state.history = state.lastEdit ? [{
+    ...state.lastEdit, id: crypto.randomUUID(), summary: '从旧版本保留的修改'
+  }] : [];
+}
+delete state.lastEdit;
 const catalog = await fetch(new URL('devices.json', import.meta.url)).then(response => {
   if (!response.ok) throw new Error('器件目录读取失败');
   return response.json();
@@ -237,71 +243,99 @@ function restoreModule(key, snapshot) {
   }
 }
 
+let openEdit = state.history.at(-1)?.id;
+
+function diffTable(key, rows) {
+  const group=el('div');
+  const heading=el('a',sections[key]);
+  heading.href='#'+key;
+  group.append(heading);
+  if (!rows.length) return group;
+  const table=el('table');
+  const head=el('thead');
+  const headRow=el('tr');
+  for (const text of ['项目','修改前','修改后']) {
+    const th=el('th',text);
+    th.scope='col';
+    headRow.append(th);
+  }
+  head.append(headRow);
+  const body=el('tbody');
+  for (const diff of rows) {
+    const line=el('tr');
+    const rowTitle=el('th',diff.label);
+    rowTitle.scope='row';
+    line.append(rowTitle,el('td',diff.before),el('td',diff.after));
+    body.append(line);
+  }
+  table.append(head,body);
+  group.append(table);
+  return group;
+}
+
 function renderChanges() {
-  const changes=state.lastEdit?.modules ?? [];
-  $('project-changes').hidden=!changes.length;
+  $('project-changes').hidden=!state.history.length;
+  $('change-count').textContent=state.history.length+' 轮';
   $('change-list').replaceChildren();
   for (const key of Object.keys(sections)) {
     $(key).classList.remove('recent-change');
     for (const field of $(key).querySelectorAll('.recent-field')) field.classList.remove('recent-field');
   }
-  for (const {key,rows} of changes) {
-    $(key).classList.add('recent-change');
-    const group=el('div');
-    const heading=el('a',sections[key]);
-    heading.href='#'+key;
-    group.append(heading);
-    const table=el('table');
-    const head=el('thead');
-    const headRow=el('tr');
-    for (const text of ['项目','修改前','修改后']) {
-      const th=el('th',text);
-      th.scope='col';
-      headRow.append(th);
+  for (const [index,edit] of [...state.history.entries()].reverse()) {
+    const details=el('details');
+    details.className='change-round';
+    details.open=edit.id===openEdit;
+    const applied=edit.modules.reduce((count,c)=>count+historyUnits(c).length-(c.undone?.length||0),0);
+    const total=edit.modules.reduce((count,c)=>count+historyUnits(c).length,0);
+    const status=applied===0?'已撤销':applied===total?'已应用':'部分撤销';
+    const title=el('summary');
+    title.append(el('strong','第 '+(index+1)+' 轮 · '+status),el('span',edit.summary));
+    details.append(title);
+    const actions=el('div');
+    actions.className='change-actions';
+    for (const [direction,label,disabled] of [['undo','撤销这轮',!applied],['redo','重做这轮',applied===total]]) {
+      const button=Object.assign(el('button',label),{type:'button',disabled});
+      button.onclick=()=>replayEdit(index,direction);
+      actions.append(button);
     }
-    head.append(headRow);
-    table.append(head);
-    const body=el('tbody');
-    for (const diff of rows) {
-      const line=el('tr');
-      const rowTitle=el('th',diff.label);
-      rowTitle.scope='row';
-      line.append(rowTitle,el('td',diff.before),el('td',diff.after));
-      body.append(line);
-      $(key).querySelector('[data-field="'+diff.key+'"]')?.classList.add('recent-field');
+    details.append(actions,...edit.modules.map(({key,rows})=>diffTable(key,rows)));
+    $('change-list').append(details);
+    for (const change of edit.modules) {
+      if (edit.id!==openEdit) continue;
+      const active=historyUnits(change).filter(field=>!(change.undone||[]).includes(field));
+      if (!active.length) continue;
+      $(change.key).classList.add('recent-change');
+      for (const row of change.rows) {
+        if (active.includes('*') || active.includes(row.key)) {
+          $(change.key).querySelector('[data-field="'+row.key+'"]')?.classList.add('recent-field');
+        }
+      }
     }
-    table.append(body);
-    group.append(table);
-    $('change-list').append(group);
   }
 }
 
-$('undo-change').addEventListener('click',()=>{
-  const edit=state.lastEdit;
-  if (!edit) return;
-  const restored=[], skipped=[];
+function replayEdit(index,direction) {
+  const edit=state.history[index];
+  const later=state.history.slice(index+1).flatMap(entry=>entry.modules);
+  const changed=[], skipped=[];
   for (const change of edit.modules) {
-    const {key,before,after}=change;
-    if (JSON.stringify(snapshotModule(key))!==JSON.stringify(after)) {
-      skipped.push(sections[key]);
-      continue;
+    const result=replayModule(change,snapshotModule(change.key),later,direction);
+    if (result.next) {
+      restoreModule(change.key,result.next);
+      change.undone=result.undone;
+      changed.push(sections[change.key]);
     }
-    restoreModule(key,before);
-    restored.push(sections[key]);
+    if (result.skipped) skipped.push(sections[change.key]);
   }
-  if (!skipped.length && state.wish===edit.wishAfter) {
-    state.wish=edit.wishBefore;
-    $('wish').value=state.wish;
-  }
-  delete state.lastEdit;
+  openEdit=edit.id;
   state.lastUpdated='';
-  const message=[restored.length?'已撤销 · '+restored.join('、'):'',
-    skipped.length?'有后续手动操作，已保留 · '+skipped.join('、'):''].filter(Boolean).join('。');
   showProjectHeader();
-  $('preview-status').textContent=message;
+  const action=direction==='undo'?'已撤销':'已重做';
+  $('preview-status').textContent=[changed.length?action+' · '+changed.join('、'):'',
+    skipped.length?'部分项目有后续修改、确认或规格冲突，已保留 · '+skipped.join('、'):''].filter(Boolean).join('。');
   renderChanges();
   updateHandoff();
-});
+}
 
 export function startLocalProject(wish) {
   const base=projectContext();
@@ -314,7 +348,6 @@ export function startLocalProject(wish) {
 
 export function applyProjectPatch(patch, base, summary) {
   const changed=[], rejected=[], modules=[];
-  const wishBefore=state.wish;
   for (const [key,update] of Object.entries(patch)) {
     try {
       const before=snapshotModule(key);
@@ -366,7 +399,9 @@ export function applyProjectPatch(patch, base, summary) {
       $('wish').value=state.wish;
     }
     state.lastUpdated=changed.join('、');
-    state.lastEdit={modules,wishBefore,wishAfter:state.wish};
+    const edit={ id:crypto.randomUUID(), summary:summary.trim().slice(0,100), modules };
+    state.history.push(edit);
+    openEdit=edit.id;
     showProjectHeader();
     renderChanges();
   }
@@ -388,7 +423,7 @@ $('brief').addEventListener('submit', event => {
   const wish=$('wish').value.trim();
   if(!wish)return;
   const stock=$('stock').value.trim();
-  if (wish!==state.wish || stock!==state.stock) state=createProject(wish,stock);
+  if (wish!==state.wish || stock!==state.stock) state={...createProject(wish,stock),history:state.history};
   render();
   $('planning').textContent='已按愿望提取任务。核对器件、尺寸和材料，尤其是外壳与面板的实际装配间隙。';
 });

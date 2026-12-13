@@ -124,3 +124,43 @@ function needs(plan) {
   return [plan.boardStatus==='listed'?'':plan.board.name,
     ...plan.chosen.filter(device=>device.status!=='listed').map(device=>device.name)].filter(Boolean).join('、') || '无';
 }
+
+// A board, its wiring, and its serial evidence move together. Shape changes
+// and part creation also move as a unit; dimensions on an existing shape can replay independently.
+export function historyUnits(change) {
+  if (change.key === 'hardware' || !change.before.part || !change.after.part ||
+      change.before.part.shape !== change.after.part.shape) return ['*'];
+  return fields.filter(field => !Object.is(change.before.part[field],change.after.part[field]));
+}
+
+export function replayModule(change, current, laterChanges, direction) {
+  const undo = direction === 'undo';
+  const from = undo ? change.after : change.before;
+  const to = undo ? change.before : change.after;
+  const undone = new Set(change.undone || []);
+  const selected = historyUnits(change).filter(field => undone.has(field) !== undo);
+  if (!selected.length) return { undone: [...undone], skipped: 0 };
+  const equal = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+  if (current.confirmed && !from.confirmed) return { undone: [...undone], skipped: selected.length };
+  const blocked = field => laterChanges.some(later => later.key === change.key &&
+    historyUnits(later).some(unit => !(later.undone || []).includes(unit) &&
+      (field==='*' || unit==='*' || unit===field)));
+  const applicable = selected.filter(field => !blocked(field) && (field==='*' ? equal(current,from)
+    : current.part && Object.is(current.part[field],from.part[field])));
+  if (!applicable.length) return { undone: [...undone], skipped: selected.length };
+
+  let next;
+  if (applicable[0]==='*') {
+    next = to;
+  } else {
+    const part = { ...current.part };
+    for (const field of applicable) part[field]=to.part[field];
+    if (validate(part)) return { undone: [...undone], skipped: selected.length };
+    next = { part, confirmed: equal(part,to.part) && to.confirmed };
+  }
+  for (const field of applicable) {
+    if (undo) undone.add(field);
+    else undone.delete(field);
+  }
+  return { next, undone: [...undone], skipped: selected.length-applicable.length };
+}
