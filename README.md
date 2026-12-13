@@ -1,5 +1,5 @@
 <p align="center">
-  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a> · <a href="guides/zh-TW.md">繁體中文</a> · <a href="guides/ja.md">日本語</a> · <a href="guides/ko.md">한국어</a> · <a href="guides/tr.md">Türkçe</a> · <a href="guides/ru.md">Русский</a> · <a href="guides/vi.md">Tiếng Việt</a> · <a href="guides/th.md">ไทย</a> · <a href="guides/de.md">Deutsch</a> · <a href="guides/es.md">Español</a> · <a href="guides/fr.md">Français</a> · <a href="guides/uk.md">Українська</a> · <a href="guides/pl.md">Polski</a> · <a href="guides/pt-BR.md">Português (Brasil)</a> · <a href="guides/fa.md">فارسی</a> · <a href="guides/ar.md">العربية</a> · <a href="guides/id.md">Bahasa Indonesia</a> · <a href="guides/it.md">Italiano</a> · <a href="guides/el.md">Ελληνικά</a> · <a href="guides/ml.md">മലയാളം</a> · <a href="guides/ur-Latn.md">Roman Urdu</a> · <a href="guides/ro.md">Română</a>
 </p>
 
 <p align="center">
@@ -8,9 +8,11 @@
 
 <h1 align="center">Human Harness</h1>
 
-<h2 align="center"><a href="https://github.com/aliensco/human-harness/releases/download/v0.1.4/Human-Harness-0.1.4-Windows-x64.zip">↓ Download desktop app · Windows x64</a></h2>
+<h2 align="center"><a href="https://github.com/aliensco/human-harness/releases/download/v0.1.15/Human-Harness-0.1.15-Windows-x64.zip">↓ Download desktop app · Windows x64</a></h2>
 
-<p align="center">Portable ZIP, approx. 159 MB. Extract the whole folder and open <code>Human Harness.exe</code>. <a href="https://github.com/aliensco/human-harness/releases">All releases</a></p>
+<p align="center"><strong><a href="https://github.com/aliensco/human-harness/discussions">Community forum</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=show-and-tell">Share a build</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=q-a">Ask a question</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=ideas">Suggest an idea</a></strong></p>
+
+<p align="center">Portable ZIP, approx. 164 MB. Extract the whole folder and open <code>Human Harness.exe</code>. <a href="https://github.com/aliensco/human-harness/releases">All releases</a></p>
 
 <h3 align="center">Bridge the last mile between software and hardware AGI.</h3>
 
@@ -37,9 +39,23 @@
   <a href="#work-on-a-board">Bench workflow</a> · <a href="#verify-and-contribute">Contribute</a>
 </p>
 
+## HH-L1 bedside lamp controller
+
+<img src="docs/assets/hh-l1.jpg" width="48%" alt="HH-L1 bedside lamp controller"><img src="docs/assets/hh-l1.svg" width="44%" alt="HH-L1 PCB">
+
+Start with a bedside photo. Refine the shape, light temperature and timer in chat. The workbench exports a fixed HH-L1 board layout and sets brightness and timing in the firmware.
+
+**<a href="https://github.com/aliensco/human-harness/releases/download/v0.1.15/HH-L1-Gerber.zip">Download Gerber ZIP</a>　·　<a href="https://github.com/aliensco/human-harness/releases/download/v0.1.15/HH-L1-prototype.zip">Full project ZIP</a>**
+
+36 × 26 mm, two layers. Untested prototype. Upload only the Gerber ZIP for bare boards. The full kit includes the assembly drawing, BOM and firmware source.
+
+### Join the community
+
+Post a prototype in [Show and tell](https://github.com/aliensco/human-harness/discussions/categories/show-and-tell), troubleshoot a board in [Q&A](https://github.com/aliensco/human-harness/discussions/categories/q-a), or pitch the next project in [Ideas](https://github.com/aliensco/human-harness/discussions/categories/ideas). Remove secrets and private photos before posting.
+
 ## Quick start
 
-[Download the portable Windows x64 app](https://github.com/aliensco/human-harness/releases/download/v0.1.4/Human-Harness-0.1.4-Windows-x64.zip), extract it, and open `Human Harness.exe`.
+[Download the portable Windows x64 app](https://github.com/aliensco/human-harness/releases/download/v0.1.15/Human-Harness-0.1.15-Windows-x64.zip), extract it, and open `Human Harness.exe`.
 
 For development from source, run the workbench from the repository root.
 

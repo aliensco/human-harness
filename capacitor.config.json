@@ -1,0 +1,7 @@
+{
+  "appId": "io.github.aliensco.humanharness",
+  "appName": "Human Harness",
+  "loggingBehavior": "none",
+  "webDir": "dist-mobile",
+  "backgroundColor": "#181818"
+}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Human Harness</string>
+    <string name="title_activity_main">Human Harness</string>
+    <string name="package_name">io.github.aliensco.humanharness</string>
+    <string name="custom_url_scheme">io.github.aliensco.humanharness</string>
+</resources>

@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="README.md">English</a> · <strong>简体中文</strong>
+  <a href="README.md">English</a> · <strong>简体中文</strong> · <a href="guides/zh-TW.md">繁體中文</a> · <a href="guides/ja.md">日本語</a> · <a href="guides/ko.md">한국어</a> · <a href="guides/tr.md">Türkçe</a> · <a href="guides/ru.md">Русский</a> · <a href="guides/vi.md">Tiếng Việt</a> · <a href="guides/th.md">ไทย</a> · <a href="guides/de.md">Deutsch</a> · <a href="guides/es.md">Español</a> · <a href="guides/fr.md">Français</a> · <a href="guides/uk.md">Українська</a> · <a href="guides/pl.md">Polski</a> · <a href="guides/pt-BR.md">Português (Brasil)</a> · <a href="guides/fa.md">فارسی</a> · <a href="guides/ar.md">العربية</a> · <a href="guides/id.md">Bahasa Indonesia</a> · <a href="guides/it.md">Italiano</a> · <a href="guides/el.md">Ελληνικά</a> · <a href="guides/ml.md">മലയാളം</a> · <a href="guides/ur-Latn.md">Roman Urdu</a> · <a href="guides/ro.md">Română</a>
 </p>
 
 <p align="center">
@@ -8,9 +8,11 @@
 
 <h1 align="center">Human Harness</h1>
 
-<h2 align="center"><a href="https://github.com/aliensco/human-harness/releases/download/v0.1.4/Human-Harness-0.1.4-Windows-x64.zip">↓ 下载桌面版 · Windows x64</a></h2>
+<h2 align="center"><a href="https://github.com/aliensco/human-harness/releases/download/v0.1.15/Human-Harness-0.1.15-Windows-x64.zip">↓ 下载桌面版 · Windows x64</a></h2>
 
-<p align="center">便携 ZIP，约 159 MB。解压整个文件夹后，双击 <code>Human Harness.exe</code>。 <a href="https://github.com/aliensco/human-harness/releases">所有版本</a></p>
+<p align="center"><strong><a href="https://github.com/aliensco/human-harness/discussions">社区论坛</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=show-and-tell">晒作品</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=q-a">提问</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=ideas">许愿</a></strong></p>
+
+<p align="center">便携 ZIP，约 164 MB。解压整个文件夹后，双击 <code>Human Harness.exe</code>。 <a href="https://github.com/aliensco/human-harness/releases">所有版本</a></p>
 
 <h3 align="center">打通软件和硬件 AGI 的最后一公里</h3>
 
@@ -32,9 +34,23 @@
   <strong><a href="evals/pico_sht31/RECOVERY.md">评测结果</a></strong>
 </p>
 
+## HH-L1 床头灯控制板
+
+<img src="docs/assets/hh-l1.jpg" width="48%" alt="HH-L1 床头灯控制板"><img src="docs/assets/hh-l1.svg" width="44%" alt="HH-L1 PCB">
+
+从床头照片开始，在对话中调整外形、色温和定时。工作台用固定的 HH-L1 电路生成打样文件，并将亮度和定时写入固件。
+
+**<a href="https://github.com/aliensco/human-harness/releases/download/v0.1.15/HH-L1-Gerber.zip">下载裸板打样包</a>　·　<a href="https://github.com/aliensco/human-harness/releases/download/v0.1.15/HH-L1-prototype.zip">完整工程包</a>**
+
+36 × 26 mm 双层样板，尚未实物验证。裸板打样只上传 Gerber ZIP。完整包另含装配图、物料表和固件源码。
+
+### 加入社区
+
+在 [作品区](https://github.com/aliensco/human-harness/discussions/categories/show-and-tell) 分享成品或打样记录，在 [问答区](https://github.com/aliensco/human-harness/discussions/categories/q-a) 贴出板型和实测现象，或在 [创意区](https://github.com/aliensco/human-harness/discussions/categories/ideas) 提出下一个项目。发帖前请移除密钥和私人照片。
+
 ## 快速开始
 
-[下载 Windows x64 便携版](https://github.com/aliensco/human-harness/releases/download/v0.1.4/Human-Harness-0.1.4-Windows-x64.zip)，解压后打开 `Human Harness.exe`。
+[下载 Windows x64 便携版](https://github.com/aliensco/human-harness/releases/download/v0.1.15/Human-Harness-0.1.15-Windows-x64.zip)，解压后打开 `Human Harness.exe`。
 
 从源码开发时，在仓库根目录运行：
 

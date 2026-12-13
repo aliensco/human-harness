@@ -1,0 +1,16 @@
+body:
+  - type: markdown
+    attributes:
+      value: "Remove secrets and private photos before posting. 发布前请移除密钥和私人照片。"
+  - type: textarea
+    id: field0
+    attributes:
+      label: "What did you build? / 做了什么？"
+    validations:
+      required: true
+  - type: textarea
+    id: field1
+    attributes:
+      label: "Parts, files and test results / 器件、文件与实测结果"
+    validations:
+      required: false

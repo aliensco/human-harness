@@ -63,3 +63,8 @@ footer {color:#445b4a}
 .hero h1.mission {font-size:clamp(2.75rem,4.9vw,4.85rem);line-height:1.06;letter-spacing:-.055em;text-wrap:balance}
 :lang(zh-CN) .hero h1.mission {line-height:1.16;letter-spacing:-.035em}
 .hero h1.mission span {display:inline-block}
+
+.language-guides{width:min(1220px,92%);margin:2rem auto;text-align:center}
+.language-guides summary{cursor:pointer;font-weight:600}
+.language-guides div{line-height:2;padding:1rem}
+.language-guides a{white-space:nowrap;text-decoration:underline;text-underline-offset:4px}

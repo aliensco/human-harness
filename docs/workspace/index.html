@@ -10,76 +10,141 @@
 <script type="module" src="../assets/chat.mjs"></script>
 </head>
 <body>
-<header class="app-bar">
-  <a class="brand" href="#top"><img src="../assets/human-harness-logo.png" alt="">Human Harness</a>
-  <a class="repo" href="https://github.com/aliensco/human-harness">GitHub ↗</a>
-</header>
-<main id="top" class="split">
-  <section id="chat" class="brief chat" hidden aria-labelledby="chat-title">
-    <div class="chat-heading">
-      <div><h2 id="chat-title">项目对话</h2><p id="chat-provider" class="note">本地规划 · 可连接模型 API</p></div>
-      <button type="button" id="chat-clear">新对话</button>
-    </div>
-    <details id="api-settings">
-      <summary>连接自己的 API</summary>
-      <form id="chat-settings" class="chat-settings">
-        <label>API 地址 <input id="chat-base" type="url" required placeholder="http://127.0.0.1:8000/v1"></label>
-        <label>模型 <input id="chat-model" required maxlength="200" placeholder="服务提供的模型名"></label>
-        <label>API Key（选填）<input id="chat-key" type="password" autocomplete="off"></label>
-        <button type="submit">应用设置</button>
-        <p class="note">兼容 OpenAI Chat Completions。密钥在退出或重新加载后清除。消息发送到你配置的服务。</p>
-      </form>
-    </details>
+<main class="split">
+  <button id="shade" aria-label="收起侧栏"></button>
+  <aside id="rail">
+    <div class="brand"><img src="../assets/human-harness-logo.png" alt="">Human Harness</div>
+    <button id="chat-clear" data-icon="new">新对话</button>
+    <button data-dialog="project-edit" data-icon="folder">项目设置</button>
+    <button data-tab="handoff" data-icon="pack">开工交接</button>
+    <div class="rail-label">修改历史 <span id="change-count"></span></div>
+    <div id="rounds"></div>
+    <button data-dialog="api-settings" data-icon="settings" class="desktop-only">模型与 API</button>
+    <label class="locale-control"><span>语言</span><select id="language" dir="auto"></select></label>
+    <a class="repo" href="https://github.com/aliensco/human-harness" target="_self" data-icon="link">GitHub ↗</a>
+  </aside>
+  <section id="chat" hidden>
+    <header><button class="toggle" data-icon="split" aria-label="切换侧栏"></button><h2 id="chat-title">项目对话</h2>
+      <button id="new-chat" data-icon="new" aria-label="新对话"></button></header>
     <div class="chat-scroll">
       <div id="chat-empty">
         <h3>今天想做什么？</h3>
-        <p>描述你想做的东西。连接自己的模型 API 后，明确尺寸或器件后，右侧会自动更新对应方案。</p>
-        <button type="button" id="chat-example">试试阳台温湿度站 ↗</button>
+        <p>描述你的想法，或直接调整右侧的项目。</p>
+        <button data-prompt="我想做一盏能放在床头的小灯，适合晚上看书和起夜。" data-icon="cube">设计床头灯 <span>可附照片 ↗</span></button>
+        <button id="chat-example" data-icon="chip">阳台温湿度站 <span>示例 ↗</span></button>
+        <button data-prompt="3D 打印一个 80 × 55 × 24 mm 的外壳" data-icon="cube">打印一个传感器外壳</button>
+        <button data-prompt="CNC 切割 110 × 70 × 4 mm 的四孔安装面板" data-icon="panel">切割一块四孔安装板</button>
       </div>
       <div id="chat-log" role="log" aria-label="聊天记录"></div>
     </div>
     <form id="chat-compose" class="chat-compose">
-      <label for="chat-message">告诉 Chat 你想做什么</label>
-      <textarea id="chat-message" rows="2" required maxlength="6000" placeholder="例如，我有 Pico 和 SHT31，想做一个能装在阳台上的温湿度站。"></textarea>
-      <div class="brief-actions"><button id="chat-send" type="submit" class="primary">本地生成方案 →</button></div>
-      <p id="chat-status" class="note" role="status"></p>
+      <div id="chat-activity" hidden>
+        <span class="signal" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span id="active-stage" role="status"></span><time id="active-time" dir="ltr"></time>
+      </div>
+      <p id="chat-status" role="status"></p>
+      <input id="room-files" hidden type="file" accept="image/jpeg,image/png,image/webp" multiple>
+      <div id="room-photos"></div>
+      <textarea id="chat-message" aria-label="项目消息" rows="2" required maxlength="6000" placeholder="描述项目，或输入「外壳宽改为 60」"></textarea>
+      <div class="row">
+        <button type="button" data-icon="settings" data-dialog="api-settings" title="模型与 API"><span id="chat-provider">本地规划</span><svg viewBox="0 0 16 16" aria-hidden="true" class="chevron"><path d="M4 6l4 4 4-4"/></svg></button>
+        <button id="attach-room" type="button" title="添加一至两张床头照片">＋ 照片</button>
+        <button id="chat-send" type="submit" aria-label="发送"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path d="M10 17V3M4 9l6-6 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg><span class="send-dots" aria-hidden="true"><i></i><i></i><i></i></span></button>
+      </div>
     </form>
   </section>
-  <section id="project" aria-labelledby="preview-title">
-    <header class="project-header">
-      <div><h1 id="preview-title">项目预览</h1><p id="preview-brief"></p><p id="preview-status" class="note" role="status"></p></div>
+  <section id="project" aria-label="项目预览">
+    <header><button class="toggle" data-icon="split" aria-label="切换侧栏"></button>
+      <nav><button data-tab="lamp" hidden>灯具</button><button data-tab="overview" data-icon="pack">整体预览</button><button data-tab="hardware" data-icon="chip">接线</button><button data-tab="print" data-icon="cube">3D 打印</button><button data-tab="cnc" data-icon="panel">CNC</button></nav>
+      <button data-tab="history" data-icon="history" aria-label="修改历史"></button>
+      <button data-dialog="project-edit" data-icon="edit" aria-label="编辑项目"></button>
     </header>
-    <nav class="project-nav" aria-label="项目内容">
-      <a href="#hardware">接线</a><a href="#print">3D 打印</a><a href="#cnc">CNC</a><a href="#handoff">开工交接</a>
-    </nav>
-    <section id="project-changes" class="project-changes" aria-labelledby="change-title" hidden>
-      <div class="change-header">
-        <h2 id="change-title">修改历史</h2>
-        <span id="change-count" class="note"></span>
+    <div id="view">
+      <p id="preview-status" role="status"></p>
+      <section id="lamp" hidden>
+        <div class="card-head"><h2>床头灯</h2><span id="lamp-version" class="tag"></span></div>
+        <canvas id="lamp-scene" aria-label="灯具合成效果图"></canvas>
+        <div class="row"><button id="power">关灯</button><button id="studio">产品视图</button><button id="lamp-back">上一版</button><button id="lamp-next">下一版</button></div>
+        <p id="lamp-size"></p><p class="note" id="lamp-basis"></p>
+        <ul id="lamp-features"></ul>
+        <details open><summary>PCB · HH-L1</summary><p id="lamp-pcb"></p><div id="lamp-board"></div><p id="lamp-fit" class="note"></p><a href="https://www.jlc.com/">嘉立创官网 ↗</a></details>
+        <button id="lamp-save" class="primary">导出 PCB 打样包</button><p id="lamp-result" role="status"></p>
+      </section>
+      <section id="overview" hidden>
+        <div class="card-head"><h2>整体预览</h2><span id="assembly-state" class="tag"></span></div>
+        <div id="assembly"></div>
+        <div id="assembly-list"></div>
+        <p class="note" id="placement"></p>
+        <button id="demo-all" class="primary">载入温湿度站示例</button>
+      </section>
+      <div id="welcome" hidden>
+        <div id="sample-wire"></div><canvas class="part" id="sample" width="1080" height="620" aria-label="示例零件"></canvas><h2>阳台温湿度站</h2><p>Pico + SHT31 · 3D 打印外壳 · CNC 安装板</p>
+        <button id="load-demo" class="primary">载入温湿度站示例</button>
       </div>
-      <div id="change-list"></div>
-    </section>
-    <details id="project-edit">
-      <summary>编辑项目愿望和器件</summary>
-      <form id="brief" class="brief">
-        <label for="wish">你想做什么？</label>
-        <textarea id="wish" maxlength="700" rows="3" required></textarea>
-        <label for="stock">手头的器件 <small>选填</small></label>
-        <input id="stock" maxlength="500" placeholder="例如 Raspberry Pi Pico、SHT31">
-        <div class="brief-actions"><button type="submit" class="primary">生成项目方案 ↗</button><button type="button" id="example">填入温湿度站示例</button></div>
-        <p id="planning" class="note" role="status"></p>
-      </form>
-    </details>
-    <section class="grid" aria-label="项目工艺">
+      <section id="history" hidden><h2>修改历史</h2>
+        <div id="project-changes"><div id="change-list"></div></div>
+      </section>
+      <section class="grid" aria-label="项目工艺">
       <article id="hardware"><div class="card-head"><h2>电子硬件</h2><span class="tag">接线 / 固件</span></div><div class="card-body"></div></article>
       <article id="print"><div class="card-head"><h2>3D 打印</h2><span class="tag">STL</span></div><div class="card-body"></div></article>
       <article id="cnc"><div class="card-head"><h2>CNC 切割</h2><span class="tag">SVG</span></div><div class="card-body"></div></article>
     </section>
-    <section id="handoff" class="handoff">
-      <div><p class="kicker">PROJECT HANDOFF</p><h2>开工交接</h2><p id="ready"></p><ul id="checklist"></ul></div>
-      <div><button id="export" class="primary" type="button" disabled>导出开工包 ↓</button><p id="export-result" role="status"></p></div>
-    </section>
+
+      <section id="handoff" hidden><h2>开工交接</h2><p id="preview-brief"></p><ul id="checklist"></ul><div id="wire-order" hidden></div></section>
+    </div>
+    <footer><button data-tab="handoff" data-icon="pack" id="inspect"><span id="ready"></span></button>
+      <button id="export" class="primary" data-icon="download" disabled>导出开工包</button>
+      <p id="export-result" role="status"></p></footer>
   </section>
+  <div class="phone-nav">
+    <button data-page="chat" data-icon="new" aria-pressed="true">对话</button>
+    <button data-page="preview" data-icon="cube">预览</button>
+    <button data-page="handoff" data-icon="pack">交接</button>
+  </div>
 </main>
-</body>
-</html>
+<dialog id="api-settings" aria-label="模型与 API"><header><h2>模型与 API</h2><button aria-label="关闭" data-close>×</button></header><form id="chat-settings" class="chat-settings">
+  <p class="note">连接模型后，电子项目会自动查阅器件资料，并将型号、引脚、零件尺寸及指定线材发送给模型。每次生成线束方案会额外调用一次模型。</p>
+  <section id="quick-connect" hidden>
+    <div class="row"><h2>本机连接</h2><button id="rescan" type="button">重新检测</button></div>
+    <div id="harness-list"></div>
+    <p class="note">选择后切换至单模型并清空对话。CLI 沿用本机登录与额度，本地服务使用所选模型。Claude Code 仅支持文本。</p>
+  </section>
+  <label>规划模式<select id="mode"><option value="local">本地规划 · 离线</option><option value="single">单模型对话</option><option value="team">多 Agent 协作 · 每轮 3 次请求</option></select></label>
+  <div id="services">
+    <div class="row"><h2>模型连接</h2><button type="button" id="add-profile">＋ 添加模型</button></div>
+    <div id="profiles"></div>
+    <div id="roles">
+      <label>主规划师<select id="lead"></select></label>
+      <label>电子硬件<select id="hardware-agent"></select></label>
+      <label>结构与制造<select id="structure"></select></label>
+    </div>
+    <p id="team-note" class="note">两位专家并行设计，主规划师复核后统一更新。三次请求会发送对话和项目，主规划师也会收到专家建议。可为多个角色选择同一模型。</p>
+    <p class="note">只在本机保存模型和地址。密钥仅本次运行有效。切换配置会清空对话上下文，保留项目。</p>
+  </div>
+  <p role="alert" id="config-error"></p>
+  <button type="submit" class="primary">应用设置</button>
+      </form>
+    </dialog>
+<dialog id="project-edit" aria-label="项目设置"><header><h2>项目设置</h2><button aria-label="关闭" data-close>×</button></header><form id="brief" class="brief">
+        <label for="wish">你想做什么？</label>
+        <textarea id="wish" maxlength="700" rows="3" required></textarea>
+        <label for="stock">手头的器件 <small>选填</small></label>
+        <input id="stock" maxlength="500" placeholder="例如 Raspberry Pi Pico、SHT31">
+        <div class="brief-actions"><button type="submit" class="primary">重新生成方案</button><button type="button" id="example">填入温湿度站示例</button></div>
+        <small>更改项目描述或器件后重新生成，将替换当前方案并清除核对状态。</small><p id="planning" class="note" role="status"></p>
+      </form>
+    </dialog>
+<div id="viewer" hidden>
+  <div id="stage"></div>
+  <div class="view-tools">
+    <button id="explode" aria-pressed="false">展开分层</button>
+    <button id="projection" aria-pressed="false">切至正交</button><button id="top-view">俯视</button><button id="home-view">复位</button>
+    <button id="expand-view">放大</button>
+  </div>
+  <p class="note" id="view-hint">拖动旋转 · 滚轮或双指缩放</p>
+</div>
+<dialog id="sheet-dialog">
+  <header><h2 id="sheet-title">工程图</h2><button id="sheet-zoom">放大</button><button data-close aria-label="关闭">×</button></header>
+  <div id="sheet-paper"></div>
+</dialog>
+</body></html>

@@ -1,0 +1,16 @@
+body:
+  - type: markdown
+    attributes:
+      value: "Remove secrets and private photos before posting. 发布前请移除密钥和私人照片。"
+  - type: textarea
+    id: field0
+    attributes:
+      label: "What happened? / 遇到了什么问题？"
+    validations:
+      required: true
+  - type: textarea
+    id: field1
+    attributes:
+      label: "Board, app version and steps / 板型、应用版本和复现步骤"
+    validations:
+      required: false

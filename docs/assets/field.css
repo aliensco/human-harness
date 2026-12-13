@@ -69,3 +69,16 @@ main.field{padding:clamp(32px,5vw,80px) 0 clamp(20px,3vw,44px)}
 .hero-download{display:grid;justify-items:start;flex-basis:100%;gap:5px}
 .hero-download a.field-action{border-bottom:0}
 .hero-download small{color:#555e54;font-size:.78rem}
+
+#community{padding-block:clamp(2rem,5vw,4.5rem);border-top:1px solid var(--ink)}
+#community .makers-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;padding-bottom:1.4rem}
+#community h2,#community h3{margin:0;font-size:clamp(1.6rem,3vw,2.4rem);line-height:1.2;letter-spacing:-.035em}
+#community h3{margin-top:.8rem}
+#community article{display:grid;grid-template-columns:42% 1fr;align-items:center;gap:clamp(1.5rem,4vw,4rem);background:#f0eee7;padding:clamp(1rem,3vw,2.5rem)}
+#community img{width:100%;height:auto;border-radius:6px}
+#community a{font-weight:650;text-underline-offset:5px}
+#community a:hover,#community article a{color:var(--rust);text-decoration:underline}
+#community p{font-size:1rem;line-height:1.65;color:#464b44;margin:1rem 0}
+#community small{font:600 .78rem monospace;color:#62594b}
+#community .makers-bar div,#community article div div{line-height:2.2}
+@media(max-width:760px){#community article{grid-template-columns:1fr}#community .makers-bar div,#community article div div{font-size:.88rem}}

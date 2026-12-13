@@ -1,0 +1,23 @@
+zh-CN|胶合板|亚克力|铝板|电子硬件|开口外壳|四孔安装面板|壁厚|板厚|孔径|切至透视|合起装配|收起|装配示意
+en|Plywood|Acrylic|Aluminium|Electronics|Open case|Four-hole plate|Wall|Thickness|Hole diameter|Perspective|Assemble|Collapse|Assembly
+zh-TW|合板|壓克力|鋁板|電子硬體|開口外殼|四孔安裝板|壁厚|板厚|孔徑|透視投影|合併組件|收合|組裝示意
+ja|合板|アクリル|アルミ板|電子部品|上面開放ケース|4穴取付板|壁厚|板厚|穴径|透視投影|組み立て|縮小|組立図
+ko|합판|아크릴|알루미늄판|전자 부품|개방형 케이스|4홀 고정판|벽 두께|판 두께|구멍 지름|원근 투영|조립|축소|조립도
+tr|Kontrplak|Akrilik|Alüminyum|Elektronik|Açık kutu|Dört delikli plaka|Duvar|Kalınlık|Delik çapı|Perspektif|Birleştir|Küçült|Montaj
+ru|Фанера|Акрил|Алюминий|Электроника|Открытый корпус|Пластина с 4 отверстиями|Стенка|Толщина|Диаметр|Перспектива|Собрать|Свернуть|Сборка
+vi|Gỗ dán|Mica|Nhôm|Điện tử|Vỏ hở|Tấm gá bốn lỗ|Thành|Độ dày|Đường kính lỗ|Phối cảnh|Lắp ráp|Thu nhỏ|Lắp ráp
+th|ไม้อัด|อะคริลิก|อะลูมิเนียม|อิเล็กทรอนิกส์|กล่องเปิด|แผ่นยึดสี่รู|ผนัง|ความหนา|เส้นผ่านศูนย์กลาง|มุมมอง|ประกอบ|ย่อ|ภาพประกอบ
+de|Sperrholz|Acryl|Aluminium|Elektronik|Offenes Gehäuse|Vierlochplatte|Wandstärke|Plattenstärke|Bohrung|Perspektive|Montieren|Verkleinern|Montage
+es|Contrachapado|Acrílico|Aluminio|Electrónica|Caja abierta|Placa de cuatro orificios|Pared|Grosor|Diámetro|Perspectiva|Montar|Reducir|Montaje
+fr|Contreplaqué|Acrylique|Aluminium|Électronique|Boîtier ouvert|Plaque à quatre trous|Paroi|Épaisseur|Diamètre|Perspective|Assembler|Réduire|Assemblage
+uk|Фанера|Акрил|Алюміній|Електроніка|Відкритий корпус|Пластина з 4 отворами|Стінка|Товщина|Діаметр|Перспектива|Зібрати|Згорнути|Збірка
+pl|Sklejka|Akryl|Aluminium|Elektronika|Otwarta obudowa|Płyta z 4 otworami|Ścianka|Grubość|Średnica|Perspektywa|Złóż|Zmniejsz|Montaż
+pt-BR|Compensado|Acrílico|Alumínio|Eletrônica|Caixa aberta|Placa de quatro furos|Parede|Espessura|Diâmetro|Perspectiva|Montar|Reduzir|Montagem
+fa|تخته سه‌لا|اکریلیک|آلومینیوم|الکترونیک|قاب باز|صفحه چهار سوراخ|دیواره|ضخامت|قطر سوراخ|پرسپکتیو|مونتاژ|کوچک‌نمایی|مونتاژ
+ar|خشب رقائقي|أكريليك|ألمنيوم|إلكترونيات|علبة مفتوحة|لوحة بأربع فتحات|الجدار|السماكة|قطر الثقب|منظور|تجميع|تصغير|التجميع
+id|Kayu lapis|Akrilik|Aluminium|Elektronika|Kotak terbuka|Pelat empat lubang|Dinding|Tebal|Diameter|Perspektif|Rakit|Perkecil|Rakitan
+it|Compensato|Acrilico|Alluminio|Elettronica|Scatola aperta|Piastra a quattro fori|Parete|Spessore|Diametro|Prospettiva|Assembla|Riduci|Assemblaggio
+el|Κόντρα πλακέ|Ακρυλικό|Αλουμίνιο|Ηλεκτρονικά|Ανοιχτή θήκη|Πλάκα τεσσάρων οπών|Τοίχωμα|Πάχος|Διάμετρος|Προοπτική|Σύνδεση|Σμίκρυνση|Συναρμολόγηση
+ml|പ്ലൈവുഡ്|അക്രിലിക്|അലുമിനിയം|ഇലക്ട്രോണിക്സ്|തുറന്ന കവർ|നാല് ദ്വാരമുള്ള പ്ലേറ്റ്|ഭിത്തി|കനം|വ്യാസം|ദൃശ്യകോണം|യോജിപ്പിക്കുക|ചുരുക്കുക|അസംബ്ലി
+ur-Latn|Plywood|Acrylic|Aluminium|Electronics|Khula dabba|Chaar suraakh wali plate|Deewar|Motai|Qatar|Perspective|Jorein|Chhota karein|Assembly
+ro|Placaj|Acrilic|Aluminiu|Electronică|Carcasă deschisă|Placă cu patru găuri|Perete|Grosime|Diametru|Perspectivă|Asamblează|Micșorează|Ansamblu
