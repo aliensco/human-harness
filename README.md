@@ -1,11 +1,49 @@
-[![Human Harness — build hardware with an AI teammate](docs/assets/repository-cover.png)](https://aliensco.github.io/human-harness/)
+<p align="center">
+  <strong>English</strong> · <a href="README.zh-CN.md">简体中文</a>
+</p>
 
-[Windows desktop workbench](desktop/README.md) combines electronics, 3D printing and CNC in one project with a single build handoff.
+<p align="center">
+  <img src="docs/assets/human-harness-logo.png" width="112" alt="Human Harness logo">
+</p>
 
-**Bridge the last mile between software and hardware AGI.**  
-打通软件和硬件 AGI 的最后一公里。
+<h1 align="center">Human Harness</h1>
 
-[**Build a balcony thermometer**](https://aliensco.github.io/human-harness/#build) · [体验阳台测温](https://aliensco.github.io/human-harness/zh/#build) · [Bench simulator](https://aliensco.github.io/human-harness/#bench) · [Installation](#work-on-a-board) · [MIT license](LICENSE)
+<h3 align="center">Bridge the last mile between software and hardware AGI.</h3>
+
+<p align="center">
+  An open-source workbench for building with AI, from a project idea to wiring, firmware, 3D printing and CNC files.
+  Bring your own model API and keep bench measurements in the same debugging session.
+</p>
+
+<p align="center">
+  <a href="desktop/README.md"><img alt="Desktop · Windows" src="https://img.shields.io/badge/Desktop-Windows-27614A?style=for-the-badge"></a>
+  <a href="API.md"><img alt="Model API · Self-hosted" src="https://img.shields.io/badge/Model_API-Self--hosted-295167?style=for-the-badge"></a>
+  <a href="catalog/README.md"><img alt="Device library · 1,590 guides" src="https://img.shields.io/badge/Device_library-1%2C590_guides-37664E?style=for-the-badge"></a>
+  <a href="LICENSE"><img alt="License · MIT" src="https://img.shields.io/badge/License-MIT-464D49?style=for-the-badge"></a>
+</p>
+
+<p align="center">
+  <strong><a href="https://aliensco.github.io/human-harness/">Project site</a></strong> ·
+  <strong><a href="https://aliensco.github.io/human-harness/#bench">Bench simulator</a></strong> ·
+  <strong><a href="desktop/README.md">Desktop setup</a></strong> ·
+  <strong><a href="evals/pico_sht31/RECOVERY.md">Benchmark results</a></strong>
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> · <a href="#find-your-hardware">Hardware catalog</a> ·
+  <a href="#work-on-a-board">Bench workflow</a> · <a href="#verify-and-contribute">Contribute</a>
+</p>
+
+## Quick start
+
+Run the desktop workbench from the repository root.
+
+```sh
+npm ci
+npm run desktop
+```
+
+Try the balcony temperature and humidity project to generate a wiring plan, Arduino sketch, printed enclosure and CNC mounting panel. The desktop Chat panel can use your own OpenAI-compatible server. [Desktop setup and Windows packaging](desktop/README.md)
 
 Human Harness helps you bring up your first hardware project and reproduce it on a second board. You choose what success looks like. Your coding agent handles the firmware and logs, then asks for a specific physical check when it needs your hands.
 
