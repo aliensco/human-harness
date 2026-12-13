@@ -10,22 +10,16 @@
 <script type="module" src="../assets/chat.mjs"></script>
 </head>
 <body>
-<aside>
+<header class="app-bar">
   <a class="brand" href="#top"><img src="../assets/human-harness-logo.png" alt="">Human Harness</a>
-  <nav aria-label="工作区">
-    <a href="#chat" id="chat-nav" hidden>Chat · 自有 API</a>
-    <a href="#brief">项目愿望</a>
-    <a href="#hardware">电子硬件</a>
-    <a href="#print">3D 打印</a>
-    <a href="#cnc">CNC 切割</a>
-    <a href="#handoff">开工交接</a>
-  </nav>
   <a class="repo" href="https://github.com/aliensco/human-harness">GitHub ↗</a>
-</aside>
-<main id="top">
-  <header><div><p class="kicker">HUMAN HARNESS / WORKBENCH</p><h1>从许愿到开工</h1></div><p>从器件、固件到结构件，在一个项目里把图纸和开工条件备齐。</p></header>
+</header>
+<main id="top" class="split">
   <section id="chat" class="brief chat" hidden aria-labelledby="chat-title">
-    <div class="brief-actions"><h2 id="chat-title">项目 Chat</h2><span class="tag" id="chat-provider">等待配置 API</span></div>
+    <div class="chat-heading">
+      <div><h2 id="chat-title">项目对话</h2><p id="chat-provider" class="note">本地规划 · 可连接模型 API</p></div>
+      <button type="button" id="chat-clear">新对话</button>
+    </div>
     <details id="api-settings">
       <summary>连接自己的 API</summary>
       <form id="chat-settings" class="chat-settings">
@@ -36,30 +30,48 @@
         <p class="note">兼容 OpenAI Chat Completions。密钥在退出或重新加载后清除。消息发送到你配置的服务。</p>
       </form>
     </details>
-    <div id="chat-log" role="log" aria-label="聊天记录"></div>
+    <div class="chat-scroll">
+      <div id="chat-empty">
+        <h3>今天想做什么？</h3>
+        <p>描述你想做的东西。连接自己的模型 API 后，可以先聊清规格，再把方案更新到右侧。</p>
+        <button type="button" id="chat-example">试试阳台温湿度站 ↗</button>
+      </div>
+      <div id="chat-log" role="log" aria-label="聊天记录"></div>
+    </div>
     <form id="chat-compose" class="chat-compose">
       <label for="chat-message">告诉 Chat 你想做什么</label>
       <textarea id="chat-message" rows="2" required maxlength="6000" placeholder="例如，我有 Pico 和 SHT31，想做一个能装在阳台上的温湿度站。"></textarea>
-      <div class="brief-actions"><button id="chat-send" type="submit" class="primary" disabled>发送 ↑</button><button type="button" id="chat-clear">新对话</button></div>
+      <div class="brief-actions"><button id="chat-send" type="submit" class="primary">本地生成方案 →</button></div>
+      <p id="chat-status" class="note" role="status"></p>
     </form>
-    <p id="chat-status" class="note" role="status"></p>
   </section>
-  <form id="brief" class="brief">
-    <label for="wish">你想做什么？</label>
-    <textarea id="wish" maxlength="700" rows="3" required></textarea>
-    <label for="stock">手头的器件 <small>选填</small></label>
-    <input id="stock" maxlength="500" placeholder="例如 Raspberry Pi Pico、SHT31">
-    <div class="brief-actions"><button type="submit" class="primary">生成项目方案 ↗</button><button type="button" id="example">填入温湿度站示例</button></div>
-    <p id="planning" class="note" role="status"></p>
-  </form>
-  <section class="grid" aria-label="项目工艺">
-    <article id="hardware"><div class="card-head"><h2>电子硬件</h2><span class="tag">接线 / 固件</span></div><div class="card-body"></div></article>
-    <article id="print"><div class="card-head"><h2>3D 打印</h2><span class="tag">STL</span></div><div class="card-body"></div></article>
-    <article id="cnc"><div class="card-head"><h2>CNC 切割</h2><span class="tag">SVG</span></div><div class="card-body"></div></article>
-  </section>
-  <section id="handoff" class="handoff">
-    <div><p class="kicker">PROJECT HANDOFF</p><h2>开工交接</h2><p id="ready"></p><ul id="checklist"></ul></div>
-    <div><button id="export" class="primary" type="button" disabled>导出开工包 ↓</button><p id="export-result" role="status"></p></div>
+  <section id="project" aria-labelledby="preview-title">
+    <header class="project-header">
+      <div><h1 id="preview-title">项目预览</h1><p id="preview-brief"></p></div>
+    </header>
+    <nav class="project-nav" aria-label="项目内容">
+      <a href="#hardware">接线</a><a href="#print">3D 打印</a><a href="#cnc">CNC</a><a href="#handoff">开工交接</a>
+    </nav>
+    <details id="project-edit">
+      <summary>编辑项目愿望和器件</summary>
+      <form id="brief" class="brief">
+        <label for="wish">你想做什么？</label>
+        <textarea id="wish" maxlength="700" rows="3" required></textarea>
+        <label for="stock">手头的器件 <small>选填</small></label>
+        <input id="stock" maxlength="500" placeholder="例如 Raspberry Pi Pico、SHT31">
+        <div class="brief-actions"><button type="submit" class="primary">生成项目方案 ↗</button><button type="button" id="example">填入温湿度站示例</button></div>
+        <p id="planning" class="note" role="status"></p>
+      </form>
+    </details>
+    <section class="grid" aria-label="项目工艺">
+      <article id="hardware"><div class="card-head"><h2>电子硬件</h2><span class="tag">接线 / 固件</span></div><div class="card-body"></div></article>
+      <article id="print"><div class="card-head"><h2>3D 打印</h2><span class="tag">STL</span></div><div class="card-body"></div></article>
+      <article id="cnc"><div class="card-head"><h2>CNC 切割</h2><span class="tag">SVG</span></div><div class="card-body"></div></article>
+    </section>
+    <section id="handoff" class="handoff">
+      <div><p class="kicker">PROJECT HANDOFF</p><h2>开工交接</h2><p id="ready"></p><ul id="checklist"></ul></div>
+      <div><button id="export" class="primary" type="button" disabled>导出开工包 ↓</button><p id="export-result" role="status"></p></div>
+    </section>
   </section>
 </main>
 </body>

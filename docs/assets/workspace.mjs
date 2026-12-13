@@ -8,7 +8,7 @@ const example = {
   stock: 'Raspberry Pi Pico、SHT31'
 };
 const materials = { print: ['PLA', 'PETG', 'ABS'], cnc: ['胶合板', '亚克力', '铝板'] };
-const initial = { ...example, parts: {}, checks: {}, serial: '' };
+const initial = { wish: '', stock: '', parts: {}, checks: {}, serial: '' };
 let state = initial;
 try {
   const saved = JSON.parse(localStorage.getItem('hh-workspace-v1'));
@@ -187,6 +187,7 @@ function updateHandoff() {
 }
 
 function render() {
+  $('preview-brief').textContent=state.wish || '从左侧开始，或载入一个示例。';
   $('wish').value=state.wish;
   $('stock').value=state.stock;
   const hardwareRequested=recognize(state.wish).length || /电子|传感器|sensor|固件|Pico|ESP32/i.test(state.wish);
@@ -198,7 +199,8 @@ $('brief').addEventListener('submit', event => {
   event.preventDefault();
   const wish=$('wish').value.trim();
   if(!wish)return;
-  state=createProject(wish,$('stock').value.trim());
+  const stock=$('stock').value.trim();
+  if (wish!==state.wish || stock!==state.stock) state=createProject(wish,stock);
   render();
   $('planning').textContent='已按愿望提取任务。核对器件、尺寸和材料，尤其是外壳与面板的实际装配间隙。';
 });
@@ -233,5 +235,4 @@ $('export').addEventListener('click',async()=>{
   } catch { $('export-result').textContent='保存失败，请选择可写的目录重试。'; }
   finally { $('export').disabled=Boolean(pendingChecks().length); }
 });
-if(state===initial)state=createProject(initial.wish,initial.stock);
 render();

@@ -35,6 +35,6 @@ The exported STL goes to a slicer, and the SVG goes to CAM. This preview covers 
 
 ## Bring your own API
 
-Open **Chat · 自有 API** and expand **连接自己的 API**. Enter the server's OpenAI-compatible base URL (for example, `http://127.0.0.1:8000/v1` for a local service or `https://your-domain.example/v1` for a remote deployment), the provider's model ID, and an API key if required. Apply the settings and send a message. Select **填入项目愿望** on a reply to review it in the project brief before generating a plan.
+Expand **连接自己的 API** in the left-hand chat panel. Enter the server's OpenAI-compatible base URL (for example, `http://127.0.0.1:8000/v1` for a local service or `https://your-domain.example/v1` for a remote deployment), the provider's model ID, and an API key if required. Apply the settings and send a message. Select **更新项目预览** on a reply to generate the plan on the right. With no API connection, **本地生成方案** sends the typed brief directly to the built-in planner.
 
 The desktop process sends non-streaming POST requests to `/chat/completions` under the configured base. Address and model preferences survive a restart. The key and chat transcript are held in memory. The API server is operated separately.

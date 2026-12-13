@@ -2,7 +2,19 @@ const $ = id => document.getElementById(id);
 const preferences = 'hh-chat-endpoint-v1';
 
 if (window.harnessDesktop?.chat) {
-  $('chat').hidden = $('chat-nav').hidden = false;
+  $('chat').hidden = false;
+  const scroller = $('chat-log').parentElement;
+  function transfer(proposal) {
+    $('wish').value = proposal.slice(0, $('wish').maxLength);
+    $('brief').requestSubmit();
+    $('project').scrollTop = 0;
+    if (matchMedia('(max-width: 760px)').matches) $('project').scrollIntoView({ block: 'start' });
+  }
+  function clearBubbles() {
+    $('chat-log').replaceChildren();
+    $('chat-empty').hidden = false;
+  }
+  $('chat-example').onclick = () => $('example').click();
   let connection = null;
   let turns = [];
   let busy = false;
@@ -12,10 +24,10 @@ if (window.harnessDesktop?.chat) {
     $('chat-base').value = saved?.base ?? '';
     $('chat-model').value = saved?.model ?? '';
   } catch {}
-  $('api-settings').open = true;
 
   function refreshControls() {
-    $('chat-send').disabled = !connection || busy;
+    $('chat-send').disabled = busy;
+    $('chat-send').textContent = connection ? '发送 ↑' : '本地生成方案 →';
     $('chat-clear').disabled = busy;
     $('chat-settings').querySelector('button').disabled = busy;
     $('chat-message').readOnly = busy;
@@ -32,17 +44,16 @@ if (window.harnessDesktop?.chat) {
     if (role === 'assistant') {
       const apply = document.createElement('button');
       apply.type = 'button';
-      apply.textContent = '填入项目愿望 ↗';
+      apply.textContent = '更新项目预览 ↗';
       apply.onclick = () => {
         const proposal = content.match(/^\s*(?:[*#-]+\s*)?项目愿望[：:]\s*([^\r\n]+)/m)?.[1] ?? content;
-        $('wish').value = proposal.slice(0, $('wish').maxLength);
-        $('wish').focus();
-        $('planning').textContent = '已填入 Chat 建议。确认后点击「生成项目方案」。';
+        transfer(proposal);
       };
       bubble.append(apply);
     }
+    $('chat-empty').hidden = true;
     $('chat-log').append(bubble);
-    $('chat-log').scrollTop = $('chat-log').scrollHeight;
+    scroller.scrollTop = scroller.scrollHeight;
     return bubble;
   }
 
@@ -57,7 +68,7 @@ if (window.harnessDesktop?.chat) {
     if (!config.base || !config.model) return;
     if (connection && (connection.base !== config.base || connection.model !== config.model)) {
       turns = [];
-      $('chat-log').replaceChildren();
+      clearBubbles();
     }
     connection = config;
     try { localStorage.setItem(preferences, JSON.stringify({ base: config.base, model: config.model })); } catch {}
@@ -72,7 +83,7 @@ if (window.harnessDesktop?.chat) {
   $('chat-clear').addEventListener('click', () => {
     if (busy) return;
     turns = [];
-    $('chat-log').replaceChildren();
+    clearBubbles();
     $('chat-message').value = '';
     $('chat-status').textContent = '';
     $('chat-message').focus();
@@ -81,7 +92,18 @@ if (window.harnessDesktop?.chat) {
   $('chat-compose').addEventListener('submit', async event => {
     event.preventDefault();
     const content = $('chat-message').value.trim();
-    if (!content || !connection || busy) return;
+    if (!content || busy) return;
+    if (!connection) {
+      if (content.length > $('wish').maxLength) {
+        $('chat-status').textContent = '本地项目愿望最多 700 字。';
+        return;
+      }
+      addBubble('user', content);
+      transfer(content);
+      $('chat-message').value = '';
+      $('chat-status').textContent = '右侧已更新为本地方案。';
+      return;
+    }
     const user = { role: 'user', content };
     const bubble = addBubble(user.role, user.content);
     busy = true;
@@ -97,6 +119,7 @@ if (window.harnessDesktop?.chat) {
       $('chat-status').textContent = '';
     } catch (error) {
       bubble.remove();
+      $('chat-empty').hidden = Boolean($('chat-log').children.length);
       $('chat-status').textContent = error.message;
     } finally {
       busy = false;
