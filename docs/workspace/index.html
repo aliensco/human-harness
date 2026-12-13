@@ -33,7 +33,7 @@
     <div class="chat-scroll">
       <div id="chat-empty">
         <h3>今天想做什么？</h3>
-        <p>描述你想做的东西。连接自己的模型 API 后，可以先聊清规格，再把方案更新到右侧。</p>
+        <p>描述你想做的东西。连接自己的模型 API 后，明确尺寸或器件后，右侧会自动更新对应方案。</p>
         <button type="button" id="chat-example">试试阳台温湿度站 ↗</button>
       </div>
       <div id="chat-log" role="log" aria-label="聊天记录"></div>
@@ -47,7 +47,7 @@
   </section>
   <section id="project" aria-labelledby="preview-title">
     <header class="project-header">
-      <div><h1 id="preview-title">项目预览</h1><p id="preview-brief"></p></div>
+      <div><h1 id="preview-title">项目预览</h1><p id="preview-brief"></p><p id="preview-status" class="note" role="status"></p></div>
     </header>
     <nav class="project-nav" aria-label="项目内容">
       <a href="#hardware">接线</a><a href="#print">3D 打印</a><a href="#cnc">CNC</a><a href="#handoff">开工交接</a>

@@ -1,5 +1,6 @@
 import { plan, firmware, inspect, recognize } from './planner.mjs';
 import { validate, stl, svg, holes } from './geometry.mjs';
+import { materials, sections, mergePart } from './project-changes.mjs';
 
 const $ = id => document.getElementById(id);
 const el = (tag, text = '') => Object.assign(document.createElement(tag), { textContent: text });
@@ -7,7 +8,6 @@ const example = {
   wish: '做一台阳台温湿度站。3D 打印 80 × 55 × 24 mm 的外壳，CNC 切割 110 × 70 × 4 mm 的四孔安装面板。',
   stock: 'Raspberry Pi Pico、SHT31'
 };
-const materials = { print: ['PLA', 'PETG', 'ABS'], cnc: ['胶合板', '亚克力', '铝板'] };
 const initial = { wish: '', stock: '', parts: {}, checks: {}, serial: '' };
 let state = initial;
 try {
@@ -148,7 +148,7 @@ function renderPart(key) {
   let confirmed;
   function edited() {
     state.checks[key]=false;confirmed.checked=false;
-    errors.textContent=validate(part);draw(canvas,part);updateHandoff();
+    errors.textContent=validate(part);draw(canvas,part);showProjectHeader();updateHandoff();
   }
   for (const [spec,name] of specs) {
     const label=el('label',name);
@@ -186,12 +186,108 @@ function updateHandoff() {
   persist();
 }
 
+function showProjectHeader() {
+  const summary = [electronics?.ready
+    ? [electronics.board.name,...electronics.chosen.map(d=>d.name)].join(' + ') : '',
+    ...Object.entries(state.parts).map(([key,p])=>sections[key]+' · '+[p.length,p.width,p.height].join(' × ')+' mm')];
+  $('preview-brief').textContent=summary.filter(Boolean).join('  /  ') || state.wish || '从左侧开始，或载入一个示例。';
+  $('preview-status').textContent=state.lastUpdated ? '最近更新 · '+state.lastUpdated : '';
+}
+
+function electronicsFor(goal, stock) {
+  const requested=recognize(goal).length || /电子|传感器|sensor|固件|Pico|ESP32/i.test(goal);
+  return requested ? plan(goal,stock,catalog) : null;
+}
+
+function hardwareSignature(result) {
+  if (!result) return '';
+  return JSON.stringify([result.ready, result.wanted, result.assembly,
+    result.boardStatus, result.chosen.map(device=>[device.id,device.status,device.use])]);
+}
+
+export function projectContext() {
+  return structuredClone({
+    wish: state.wish, parts: state.parts,
+    hardware: electronics ? { goal: electronics.goal, stock: state.stock,
+      board: electronics.board.key, sensors: electronics.chosen.map(d=>d.name) } : null
+  });
+}
+
+export function startLocalProject(wish) {
+  if (!state.wish) {
+    state=createProject(wish,state.stock);
+    render();
+    return {changed: [...Object.keys(state.parts).map(key=>sections[key]), ...(electronics?.ready?[sections.hardware]:[])], rejected:[]};
+  }
+  const base=projectContext();
+  const candidate=createProject(wish,state.stock);
+  const patch=Object.fromEntries(Object.entries(candidate.parts).filter(([key])=>!base.parts[key])
+    .map(([key,{process,...part}])=>[key,part]));
+  if (!base.hardware && electronicsFor(wish,state.stock)?.ready) patch.hardware={goal:wish};
+  return applyProjectPatch(patch,base,wish);
+}
+
+export function applyProjectPatch(patch, base, summary) {
+  const changed=[], rejected=[];
+  for (const [key,update] of Object.entries(patch)) {
+    try {
+      if (key==='hardware') {
+        const current=projectContext().hardware;
+        if (JSON.stringify(current)!==JSON.stringify(base.hardware)) throw new Error('等待回复期间已有手动修改');
+        if (!update || typeof update!=='object' || Array.isArray(update) ||
+            !Object.keys(update).length || Object.keys(update).some(field=>!['goal','stock','board','sensor'].includes(field)) ||
+            Object.values(update).some(value=>typeof value!=='string' || value.length>700)) throw new Error('器件更新格式无效');
+        const goal=update.goal?.trim() || state.hardwareGoal || state.wish;
+        const stock=update.stock ?? state.stock;
+        const next=electronicsFor(goal,stock);
+        if (!next?.ready || (update.board && next.board.key!==update.board) ||
+            (update.sensor && !next.chosen.some(d=>d.name===update.sensor))) {
+          throw new Error('当前器件配置无法生成匹配的接线和固件');
+        }
+        const changedHardware=hardwareSignature(electronics)!==hardwareSignature(next);
+        if (changedHardware) {
+          delete state.checks.hardware;
+          state.serial='';
+        }
+        state.hardwareGoal=goal;
+        state.stock=stock;
+        $('stock').value=stock;
+        electronics=next;
+        if (changedHardware) {
+          renderElectronics();
+          changed.push(sections.hardware);
+        }
+      } else if (key==='print' || key==='cnc') {
+        const previous=state.parts[key];
+        const updated=mergePart(key,previous,update,base.parts[key]);
+        if (previous && Object.keys(updated).every(field=>Object.is(updated[field],previous[field]))) continue;
+        state.parts[key]=updated;
+        delete state.checks[key];
+        renderPart(key);
+        changed.push(sections[key]);
+      }
+    } catch (error) {
+      rejected.push(sections[key]+' · '+error.message);
+    }
+  }
+  if (changed.length) {
+    if (!state.wish) {
+      state.wish=summary.slice(0,700);
+      $('wish').value=state.wish;
+    }
+    state.lastUpdated=changed.join('、');
+    showProjectHeader();
+  }
+  if (changed.length) updateHandoff();
+  else persist();
+  return { changed, rejected };
+}
+
 function render() {
-  $('preview-brief').textContent=state.wish || '从左侧开始，或载入一个示例。';
   $('wish').value=state.wish;
   $('stock').value=state.stock;
-  const hardwareRequested=recognize(state.wish).length || /电子|传感器|sensor|固件|Pico|ESP32/i.test(state.wish);
-  electronics=hardwareRequested ? plan(state.wish,state.stock,catalog) : null;
+  electronics=electronicsFor(state.hardwareGoal || state.wish,state.stock);
+  showProjectHeader();
   renderElectronics();renderPart('print');renderPart('cnc');updateHandoff();
 }
 

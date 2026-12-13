@@ -1,14 +1,15 @@
+import { projectContext, applyProjectPatch, startLocalProject } from './workspace.mjs';
+import { localProjectPatch, splitProjectReply } from './project-changes.mjs';
+
 const $ = id => document.getElementById(id);
 const preferences = 'hh-chat-endpoint-v1';
 
 if (window.harnessDesktop?.chat) {
   $('chat').hidden = false;
   const scroller = $('chat-log').parentElement;
-  function transfer(proposal) {
-    $('wish').value = proposal.slice(0, $('wish').maxLength);
-    $('brief').requestSubmit();
-    $('project').scrollTop = 0;
-    if (matchMedia('(max-width: 760px)').matches) $('project').scrollIntoView({ block: 'start' });
+  function syncMessage(result, unchanged='项目预览保持当前方案。') {
+    const { changed, rejected } = result;
+    return [changed.length ? '已更新 · '+changed.join('、') : unchanged, ...rejected].join('。');
   }
   function clearBubbles() {
     $('chat-log').replaceChildren();
@@ -41,16 +42,6 @@ if (window.harnessDesktop?.chat) {
     const text = document.createElement('p');
     text.textContent = content;
     bubble.append(author, text);
-    if (role === 'assistant') {
-      const apply = document.createElement('button');
-      apply.type = 'button';
-      apply.textContent = '更新项目预览 ↗';
-      apply.onclick = () => {
-        const proposal = content.match(/^\s*(?:[*#-]+\s*)?项目愿望[：:]\s*([^\r\n]+)/m)?.[1] ?? content;
-        transfer(proposal);
-      };
-      bubble.append(apply);
-    }
     $('chat-empty').hidden = true;
     $('chat-log').append(bubble);
     scroller.scrollTop = scroller.scrollHeight;
@@ -99,22 +90,27 @@ if (window.harnessDesktop?.chat) {
         return;
       }
       addBubble('user', content);
-      transfer(content);
+      const base = projectContext();
+      const patch = localProjectPatch(content,base);
+      const result = Object.keys(patch).length ? applyProjectPatch(patch,base,content) : startLocalProject(content);
       $('chat-message').value = '';
-      $('chat-status').textContent = '右侧已更新为本地方案。';
+      $('chat-status').textContent = syncMessage(result,'请写明要调整的零件与尺寸，或连接 API 继续对话。');
       return;
     }
+    const snapshot = projectContext();
     const user = { role: 'user', content };
     const bubble = addBubble(user.role, user.content);
     busy = true;
     refreshControls();
     $('chat-status').textContent = '正在等待模型回复…';
     try {
-      const response = await window.harnessDesktop.chat(connection, [...turns.slice(-22), user]);
+      const response = await window.harnessDesktop.chat(connection, [...turns.slice(-22), user], JSON.stringify(snapshot));
       if (response.error) throw new Error(response.error);
       const assistant = { role: 'assistant', content: response.reply };
       turns = [...turns.slice(-22), user, assistant];
-      addBubble(assistant.role, assistant.content);
+      const {text, patch, error} = splitProjectReply(assistant.content);
+      const progress = patch ? syncMessage(applyProjectPatch(patch,snapshot,content)) : error || '';
+      addBubble(assistant.role, [text,progress].filter(Boolean).join('\n\n') || '已收到回复。');
       $('chat-message').value = '';
       $('chat-status').textContent = '';
     } catch (error) {

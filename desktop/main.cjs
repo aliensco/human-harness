@@ -10,7 +10,7 @@ protocol.registerSchemesAsPrivileged([
 
 const assets = new Map([
   ['workspace/', 'workspace/index.html'],
-  ...['workspace.css', 'workspace.mjs', 'chat.mjs', 'planner.mjs', 'geometry.mjs', 'devices.json', 'human-harness-logo.png']
+  ...['workspace.css', 'workspace.mjs', 'chat.mjs', 'project-changes.mjs', 'planner.mjs', 'geometry.mjs', 'devices.json', 'human-harness-logo.png']
     .map(name => ['assets/' + name, 'assets/' + name])
 ]);
 const entry = 'harness://workbench/workspace/';
@@ -86,9 +86,9 @@ if (!app.requestSingleInstanceLock()) {
   });
   app.whenReady().then(() => {
     ipcMain.handle('export-project', exportProject);
-    ipcMain.handle('chat', (event, config, messages) => {
+    ipcMain.handle('chat', (event, config, messages, project) => {
       checkSender(event);
-      return sendChat(config, messages);
+      return sendChat(config, messages, project);
     });
     protocol.handle('harness', ({ url, method }) => {
       const request = new URL(url);
