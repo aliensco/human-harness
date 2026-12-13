@@ -8,7 +8,7 @@
 
 <h1 align="center">Human Harness</h1>
 
-<h2 align="center"><a href="https://github.com/aliensco/human-harness/releases/download/v0.1.2/Human-Harness-0.1.2-Windows-x64.zip">↓ 下载桌面版 · Windows x64</a></h2>
+<h2 align="center"><a href="https://github.com/aliensco/human-harness/releases/download/v0.1.3/Human-Harness-0.1.3-Windows-x64.zip">↓ 下载桌面版 · Windows x64</a></h2>
 
 <p align="center">便携 ZIP，约 159 MB。解压整个文件夹后，双击 <code>Human Harness.exe</code>。 <a href="https://github.com/aliensco/human-harness/releases">所有版本</a></p>
 
@@ -34,7 +34,7 @@
 
 ## 快速开始
 
-[下载 Windows x64 便携版](https://github.com/aliensco/human-harness/releases/download/v0.1.2/Human-Harness-0.1.2-Windows-x64.zip)，解压后打开 `Human Harness.exe`。
+[下载 Windows x64 便携版](https://github.com/aliensco/human-harness/releases/download/v0.1.3/Human-Harness-0.1.3-Windows-x64.zip)，解压后打开 `Human Harness.exe`。
 
 从源码开发时，在仓库根目录运行：
 

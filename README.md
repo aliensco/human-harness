@@ -8,7 +8,7 @@
 
 <h1 align="center">Human Harness</h1>
 
-<h2 align="center"><a href="https://github.com/aliensco/human-harness/releases/download/v0.1.2/Human-Harness-0.1.2-Windows-x64.zip">↓ Download desktop app · Windows x64</a></h2>
+<h2 align="center"><a href="https://github.com/aliensco/human-harness/releases/download/v0.1.3/Human-Harness-0.1.3-Windows-x64.zip">↓ Download desktop app · Windows x64</a></h2>
 
 <p align="center">Portable ZIP, approx. 159 MB. Extract the whole folder and open <code>Human Harness.exe</code>. <a href="https://github.com/aliensco/human-harness/releases">All releases</a></p>
 
@@ -39,7 +39,7 @@
 
 ## Quick start
 
-[Download the portable Windows x64 app](https://github.com/aliensco/human-harness/releases/download/v0.1.2/Human-Harness-0.1.2-Windows-x64.zip), extract it, and open `Human Harness.exe`.
+[Download the portable Windows x64 app](https://github.com/aliensco/human-harness/releases/download/v0.1.3/Human-Harness-0.1.3-Windows-x64.zip), extract it, and open `Human Harness.exe`.
 
 For development from source, run the workbench from the repository root.
 
