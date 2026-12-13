@@ -2,6 +2,7 @@ const { app, BrowserWindow, protocol, net, shell, ipcMain, dialog } = require('e
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const fs = require('node:fs/promises');
+const { sendChat } = require('./chat.cjs');
 
 protocol.registerSchemesAsPrivileged([
   { scheme: 'harness', privileges: { standard: true, secure: true, supportFetchAPI: true } }
@@ -9,18 +10,22 @@ protocol.registerSchemesAsPrivileged([
 
 const assets = new Map([
   ['workspace/', 'workspace/index.html'],
-  ...['workspace.css', 'workspace.mjs', 'planner.mjs', 'geometry.mjs', 'devices.json', 'human-harness-logo.png']
+  ...['workspace.css', 'workspace.mjs', 'chat.mjs', 'planner.mjs', 'geometry.mjs', 'devices.json', 'human-harness-logo.png']
     .map(name => ['assets/' + name, 'assets/' + name])
 ]);
 const entry = 'harness://workbench/workspace/';
 const exportFiles = new Set(['START.md', 'firmware/firmware.ino', 'assembly.json', 'harness-project.json',
   'operator-serial.txt', 'print.stl', 'cnc.svg', 'manufacturing.json']);
 
-async function exportProject(event, files) {
+function checkSender(event) {
   const frame = event.senderFrame;
   if (frame !== event.sender.mainFrame || frame.url.split('#')[0] !== entry) {
     throw new Error('Unexpected sender');
   }
+}
+
+async function exportProject(event, files) {
+  checkSender(event);
   if (!files || typeof files !== 'object' || Array.isArray(files)) throw new Error('Invalid project');
   const entries = Object.entries(files);
   if (!Object.hasOwn(files, 'START.md') || !Object.hasOwn(files, 'manufacturing.json') ||
@@ -81,6 +86,10 @@ if (!app.requestSingleInstanceLock()) {
   });
   app.whenReady().then(() => {
     ipcMain.handle('export-project', exportProject);
+    ipcMain.handle('chat', (event, config, messages) => {
+      checkSender(event);
+      return sendChat(config, messages);
+    });
     protocol.handle('harness', ({ url, method }) => {
       const request = new URL(url);
       const resource = request.pathname.slice(1);

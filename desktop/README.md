@@ -24,3 +24,9 @@ Run `Human Harness.exe` inside `dist-desktop/workspace/Human Harness-win32-x64` 
 The exported STL goes to a slicer, and the SVG goes to CAM. This preview covers design and file handoff. Machine setup and job execution take place in the receiving software.
 
 [OpenCode](https://github.com/anomalyco/opencode) and [ctx ade](https://github.com/ctxrs/ade) informed the separation between the desktop workspace and its underlying tools. The desktop shell uses [Electron](https://www.electronjs.org/) and [Electron Packager](https://github.com/electron/packager).
+
+## Bring your own API
+
+Open **Chat · 自有 API** and expand **连接自己的 API**. Enter the server's OpenAI-compatible base URL (for example, `http://127.0.0.1:8000/v1` for a local service or `https://your-domain.example/v1` for a remote deployment), the provider's model ID, and an API key if required. Apply the settings and send a message. Select **填入项目愿望** on a reply to review it in the project brief before generating a plan.
+
+The desktop process sends non-streaming POST requests to `/chat/completions` under the configured base. Address and model preferences survive a restart. The key and chat transcript are held in memory. The API server is operated separately.
