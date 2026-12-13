@@ -16,6 +16,11 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/aliensco/human-harness/releases/download/v0.1.0/Human-Harness-0.1.0-Windows-x64.zip"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD%E6%A1%8C%E9%9D%A2%E7%89%88-Windows%20x64%20%C2%B7%20ZIP-1C6B4A?style=for-the-badge" alt="下载桌面版 · Windows x64 ZIP"></a>
+  <br>下载后解压整个文件夹，再双击 <code>Human Harness.exe</code>。
+</p>
+
+<p align="center">
   <a href="desktop/README.md"><img alt="Windows 桌面端" src="https://img.shields.io/badge/Desktop-Windows-27614A?style=for-the-badge"></a>
   <a href="API.md"><img alt="支持自部署模型 API" src="https://img.shields.io/badge/Model_API-Self--hosted-295167?style=for-the-badge"></a>
   <a href="catalog/README.md"><img alt="1,590 份器件指南" src="https://img.shields.io/badge/Device_library-1%2C590_guides-37664E?style=for-the-badge"></a>
