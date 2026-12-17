@@ -1,6 +1,6 @@
 import {t,locale} from './i18n.mjs';
 import {lampChat} from './lamp.mjs';
-import { useDesigner, fillWire, projectContext, applyProjectPatch, startLocalProject } from './workspace.mjs';
+import { useDesigner, fillWire, projectContext, applyProjectPatch, startLocalProject } from './workspace.mjs?v=3';
 import { localProjectPatch, splitProjectReply } from './project-changes.mjs';
 
 const $ = id => document.getElementById(id);
