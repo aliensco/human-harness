@@ -1,0 +1,18 @@
+:root{--paper:#fff;--ink:#25252e;--rust:#dc274e;--rule:#e4e5ec}
+header{border-color:var(--rule)}
+header nav a[href$="community/"]{color:#c41b45;font-weight:700}
+.opening-copy p{color:#585c69}
+.opening-copy h1 em{color:var(--rust)}
+.hero-download .field-action,.hero-download .field-action:hover{background:var(--rust);color:white;border-radius:40px;box-shadow:0 6px 18px #d8204624}
+.hero-links .explore{background:#ffeaf0;color:#b21940;padding:12px 18px;border-radius:40px}
+.specimen{background:linear-gradient(135deg,#ddf7ee,#c3e7fc);border-color:#d3e8e5;color:#173839;border-radius:24px;box-shadow:0 14px 42px #38557812}
+.specimen .plate{background-image:radial-gradient(circle,#206f7640 .8px,transparent 1px)}
+.specimen figcaption span,.specimen .tour,.specimen .inspect-buttons button,.specimen-notes p{color:#214751}
+.specimen .specimen-notes{background:#f1faf9;border-color:#c2e3e1}
+.specimen .inspect-buttons button[aria-pressed=true],.specimen .inspect-buttons button:hover{background:#254b53;color:#fff}
+#community,#api,#build{border-color:var(--rule)}
+#api,#build{background:#f6f9fc}
+body .makers article{border-radius:20px;background:#fff6ef}
+@media(max-width:740px){header nav a[href$="community/"]{display:inline-flex}.hero-links{gap:14px}}
+
+.specimen #part-caption,.specimen button.tour{color:#214751}

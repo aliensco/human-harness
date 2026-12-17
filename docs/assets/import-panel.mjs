@@ -1,10 +1,43 @@
-import {spreadsheet,inspectFile,unpack,limit,bounded,instruction,parseDesign} from './import-data.mjs';
+import {lampFields,lampDrawing,validateLamp,lampBundle} from './turned-lamp.mjs';
+import {spreadsheet,inspectFile,unpack,limit,bounded,instruction,parseDesign} from './import-data.mjs?v=5';
 import {zipSync,strToU8} from './pcb-zip.mjs';
 import {stl,svg} from './geometry.mjs';
 import {partSheet} from './sheets.mjs';
 const $=id=>document.getElementById(id);
 const files=[];
-let pending={},busy=false;
+let pending={},busy=false,lamp;
+function showLamp(p){
+  lamp=p;
+  const box=$('turn-editor');
+  box.hidden=!p;box.replaceChildren();
+  $('brief').querySelector('.brief-actions').hidden=!!p;
+  if(!p)return;
+  pending={};
+  const preview=document.createElement('img');
+  preview.alt='轴向剖面';
+  box.append(preview);
+  const inputs={};
+  for(const [key,[name,min,max]] of Object.entries(lampFields)){
+    const label=document.createElement('label');
+    label.textContent=name+' · mm';
+    const input=Object.assign(document.createElement('input'),{type:'number',min,max,step:'0.01',value:p[key]});
+    input.oninput=refresh;
+    inputs[key]=input;
+    if(p.form==='直筒'&&key==='neck')label.hidden=true;
+    label.append(input);box.append(label);
+  }
+  function refresh(){
+    try{
+      const values=Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,v.valueAsNumber]));
+      if(p.form==='直筒')values.neck=values.base;
+      lamp=validateLamp({...values,form:p.form});
+      preview.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(lampDrawing(lamp));
+      $('file-specs').textContent='台灯外形 · 灯罩 STL / 底座 STL / 剖面 SVG / 可编辑参数';
+      $('file-draft').hidden=false;
+    }catch(e){$('file-specs').textContent=e.message;$('file-draft').hidden=true;}
+  }
+  refresh();
+}
 export function takeParts(){
   const value=pending;
   pending={};
@@ -13,7 +46,7 @@ export function takeParts(){
   return value;
 }
 function stage(parts){
-  pending=parts;
+  showLamp(null);pending=parts;
   $('file-draft').hidden=!Object.keys(parts).length;
   $('file-specs').textContent=Object.values(parts).map(p=>[p.process==='print'?'3D 打印':'CNC',p.material,[p.length,p.width,p.height].join(' × ')+' mm',p.shape==='tray'?'壁厚 '+p.detail+' mm':p.shape==='panel'?'孔径 '+p.detail+' mm':''].join(' · ')).join('\n');
 }
@@ -48,7 +81,7 @@ function showFiles(){
     row.append(label,save,remove);
     $('file-list').append(row);
   }
-  $('file-reset').hidden=!files.length&&!Object.keys(pending).length;
+  $('file-reset').hidden=!files.length&&!Object.keys(pending).length&&!lamp;
 }
 async function jpeg(bytes){
   const bmp=await createImageBitmap(new Blob([bytes]));
@@ -78,6 +111,7 @@ async function add(entries){
           if(info.stock)stocks.push(info.stock);
           if(info.wish&&!$('wish').value)$('wish').value=info.wish.slice(0,2000);
           if(info.parts&&!$('wish').value)$('wish').value='导入 '+name;
+          if(info.lamp)showLamp(info.lamp);
           if(info.parts)stage({...pending,...info.parts});
         }catch(e){item.label='保留原件 · 解析失败';errors.push(name+' '+e.message);}
         files.push(item);
@@ -113,7 +147,7 @@ async function design(getProfile){
   if(images.length>2)throw Error('视觉模型每次最多两张图片，请先移除多余图片。');
   const wish=$('wish').value.trim();
   if(!images.length&&!wish&&!files.length)throw Error('请添加照片或填写设计要求');
-  const payload=JSON.stringify({request:wish||'按图片设计可加工的零件',inventory:$('stock').value,parts:pending,
+  const payload=JSON.stringify({request:wish||'按图片设计可加工的零件',inventory:$('stock').value,parts:pending,lamp,
     references:files.map(f=>({name:f.name,label:f.label,excerpt:f.text?.slice(0,2400)}))}).slice(0,12000);
   $('file-note').textContent='正在分析参考资料并生成尺寸…';
   let reply;
@@ -141,14 +175,16 @@ async function design(getProfile){
     reply=(await res.json()).choices?.[0]?.message?.content;
   }
   const result=parseDesign(reply);
-  stage({...pending,...result.parts});
+  if(result.lamp)showLamp(result.lamp);else stage({...pending,...result.parts});
   $('wish').value=[result.wish,wish].filter(Boolean).join('\n').slice(0,2000);
   if(result.stock)$('stock').value=result.stock;
   showFiles();
+  if(lamp)return '已生成台灯外形，可修改剖面尺寸并下载。';
   return '已生成参数。核对后点「重新生成方案」，在预览中调整尺寸并导出开工包。';
 }
 export function setupImport(getProfile){
   $('file-draft').onclick=()=>{
+    if(lamp)return saveWeb(lampBundle(lamp,$('wish').value));
     const bundle={'manufacturing.json':JSON.stringify({schema:'human-harness/workspace/v1',wish:$('wish').value,inventory:$('stock').value,units:'mm',parts:pending},null,2)};
     for(const [key,p] of Object.entries(pending)){
       if(key==='print')bundle['print.stl']=stl(p);
@@ -157,6 +193,7 @@ export function setupImport(getProfile){
     }
     saveWeb(bundle);
   };
+  if(!window.harnessDesktop)document.documentElement.classList.add('daylight');
   $('vision-web').hidden=!!window.harnessDesktop?.chat;
   $('file-picker').onchange=event=>{
     const batch=[...event.target.files];
@@ -175,6 +212,14 @@ export function setupImport(getProfile){
     $('wish').value=brief.slice(0,2000);
     $('wish').rows=5;
     $('project-edit').showModal();
+    if(params.get('sample')==='lamp'){
+      $('vision-settings').open=true;
+      task(async()=>{
+        const r=await fetch('../assets/night.jpg');
+        if(!r.ok)throw Error('示例照片读取失败');
+        return add([{name:'night.jpg',bytes:new Uint8Array(await r.arrayBuffer())}]);
+      });
+    }
     if(/^[1-9]\d{0,9}$/.test(id)){
       $('file-retry').hidden=false;
       $('file-retry').onclick=()=>receive(id);

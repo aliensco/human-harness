@@ -1,0 +1,29 @@
+@scope (:root.daylight){
+/* Public workbench */
+dialog[open]{animation:none}
+:scope{color-scheme:light;background:white;color:#242832;--line:#e5e7ed;--muted:#656b7c;--blue:#2455b9;--surface:#f5f6f9}
+*{scrollbar-color:#ccd1dd transparent}
+#rail,#file-panel,#vision-settings,#quick-connect,#wire-order{background:#f7f8fb;border-color:var(--line)}
+#rail{padding-inline:15px}
+#project,dialog,#project-edit header,#api-settings header,body[data-page] .phone-nav,#viewer.expanded,.locale-control option{background:white;color:#222631;border-color:var(--line)}
+#project-edit header{border-bottom:1px solid var(--line)}
+dialog{box-shadow:0 20px 100px #20253533}
+dialog::backdrop{background:#24294047;backdrop-filter:blur(4px)}
+textarea,input:not([type=checkbox]),select,.locale-control select{background:white;border-color:#d8dce5;color:#222631}
+#project-edit textarea{min-height:90px}
+button:hover:not(:disabled),a:hover,button[aria-pressed=true],.view-tools button[aria-pressed=true],.phone-nav button[aria-pressed=true]{background:#ffedf1;color:#ae173d}
+button.primary,dialog form button:first-child,#brief #vision-run,#file-draft{background:#dc244e;color:white;border-radius:20px}
+button.primary:hover:not(:disabled),#brief #vision-run:hover,#file-draft:hover{background:#be1642;color:white}
+#file-panel button,.view-tools button,.change-actions button,dialog form button,#sample,.part,.diagram,#welcome{background:#f1f3f8;color:#343849;border-color:var(--line)}
+#file-picker::file-selector-button{background:#fff;color:#bc2145}
+#file-note,#vision-settings p,#assembly-list span,#wire-order small,.locale-control,.phone-nav button{color:#62697b}
+#file-specs{color:#b22145}
+#file-list div{border-color:var(--line)}
+#stage{background:radial-gradient(ellipse at 50% 40%,#eef5ff,#d7e4f6);border-color:#cfd8e6}
+#project footer{background:#fff}
+#rail #import-open{background:#ffe9ed;color:#b21740;font-weight:600}
+#rail .brand img{filter:none}
+#project-edit input:focus,#project-edit textarea:focus{outline:2px solid #ec5978;outline-offset:1px}
+
+
+}

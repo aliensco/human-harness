@@ -18,6 +18,7 @@ export function parseIssue(issue) {
   if (!brief || !Object.hasOwn(categories,category)) return null;
   return {
     title:issue.title.slice(prefix.length), category, brief:brief.slice(0,1600),
+    cover:issue.body.match(/https:\/\/github\.com\/user-attachments\/assets\/[a-f0-9-]{36}/i)?.[0],
     owner:issue.user?.login || 'GitHub', url:repo+'/issues/'+issue.number,
     stage:issue.state==='closed'?'已归档':'社区创意', count:issue.comments || 0
   };
@@ -27,6 +28,7 @@ export function projectPrompt(project) {
 }
 export function workbenchLink(project) {
   const params=new URLSearchParams({idea:projectPrompt(project)});
+  if(project.art==='lamp')params.set('sample','lamp');
   if(project.url?.startsWith(repo+'/issues/'))params.set('issue',project.url.split('/').pop());
   return '../workspace/?import=4#'+params;
 }

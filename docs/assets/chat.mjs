@@ -1,13 +1,13 @@
 import {t,locale} from './i18n.mjs';
 import {lampChat} from './lamp.mjs';
-import { useDesigner, fillWire, projectContext, applyProjectPatch, startLocalProject } from './workspace.mjs?v=4';
+import { useDesigner, fillWire, projectContext, applyProjectPatch, startLocalProject } from './workspace.mjs?v=5';
 import { localProjectPatch, splitProjectReply } from './project-changes.mjs';
 
 const $ = id => document.getElementById(id);
 import { presets, preferences, designWire, planRound } from './team.mjs';
 const preferencesKey='hh-chat-models-v2';
 
-import {setupImport} from './import-panel.mjs';
+import {setupImport} from './import-panel.mjs?v=5';
 let activeProfile;
 setupImport(()=>activeProfile);
 if (window.harnessDesktop?.chat) {

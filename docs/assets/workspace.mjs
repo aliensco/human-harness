@@ -1,4 +1,4 @@
-import {takeParts,saveWeb} from './import-panel.mjs';
+import {takeParts,saveWeb} from './import-panel.mjs?v=5';
 import {wireOrder,orderPage,lengths} from './purchase.mjs';
 import {partSheet,circuitSheet} from './sheets.mjs';
 import {initLanguage,t,locale} from './i18n.mjs';
