@@ -13,7 +13,7 @@ const assets = new Map([
     .filter(file=>/^[a-z]{2}(?:-[A-Za-z]+)?\.json$/.test(file))
     .map(file=>['assets/locales/'+file,'assets/locales/'+file]),
   ['workspace/', 'workspace/index.html'],
-  ...['workspace.css','i18n.mjs','languages.mjs', 'workspace.mjs', 'chat.mjs', 'team.mjs', 'sheets.mjs','purchase.mjs', 'lamp.mjs','lamp-board.mjs','pcb-zip.mjs', 'viewer.mjs', 'project-changes.mjs', 'planner.mjs', 'geometry.mjs', 'devices.json', 'human-harness-logo.png']
+  ...['import-panel.css','import-panel.mjs','import-data.mjs','workspace.css','i18n.mjs','languages.mjs', 'workspace.mjs', 'chat.mjs', 'team.mjs', 'sheets.mjs','purchase.mjs', 'lamp.mjs','lamp-board.mjs','pcb-zip.mjs', 'viewer.mjs', 'project-changes.mjs', 'planner.mjs', 'geometry.mjs', 'devices.json', 'human-harness-logo.png']
     .map(name => ['assets/' + name, 'assets/' + name])
 ]);
 const entry = 'harness://workbench/workspace/';

@@ -3,7 +3,7 @@ import { cp, copyFile, mkdir, rm, readFile, writeFile } from 'node:fs/promises';
 
 await rm('dist-mobile/assets',{recursive:true,force:true});
 await mkdir('dist-mobile/assets',{recursive:true});
-for (const file of ['workspace.css','devices.json','human-harness-logo.png']) {
+for (const file of ['import-panel.css','workspace.css','devices.json','human-harness-logo.png']) {
   await copyFile('docs/assets/'+file,'dist-mobile/assets/'+file);
 }
 await cp('docs/assets/locales','dist-mobile/assets/locales',{recursive:true});
