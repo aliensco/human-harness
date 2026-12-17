@@ -6,7 +6,7 @@
 
 今天想做什麼？ 描述你的想法，或直接調整預覽中的專案。
 
-**[↓ 下載 Windows 桌面版](https://github.com/aliensco/human-harness/releases/download/v0.1.15/Human-Harness-0.1.15-Windows-x64.zip)** · Windows x64 · v0.1.15
+**[↓ 下載 Windows 桌面版](https://github.com/aliensco/human-harness/releases/download/v0.1.16/Human-Harness-0.1.16-Windows-x64.zip)** · Windows x64 · v0.1.16
 
 解壓縮整個 ZIP 檔案，開啟 Human Harness.exe。
 

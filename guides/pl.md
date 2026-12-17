@@ -6,7 +6,7 @@
 
 Co chcesz zbudować? Opisz pomysł lub edytuj projekt w podglądzie.
 
-**[↓ Pobierz dla Windows](https://github.com/aliensco/human-harness/releases/download/v0.1.15/Human-Harness-0.1.15-Windows-x64.zip)** · Windows x64 · v0.1.15
+**[↓ Pobierz dla Windows](https://github.com/aliensco/human-harness/releases/download/v0.1.16/Human-Harness-0.1.16-Windows-x64.zip)** · Windows x64 · v0.1.16
 
 Rozpakuj całe archiwum ZIP i otwórz Human Harness.exe.
 

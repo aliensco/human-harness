@@ -8,7 +8,7 @@
 
 <h1 align="center">Human Harness</h1>
 
-<h2 align="center"><a href="https://github.com/aliensco/human-harness/releases/download/v0.1.15/Human-Harness-0.1.15-Windows-x64.zip">↓ 下载桌面版 · Windows x64</a></h2>
+<h2 align="center"><a href="https://github.com/aliensco/human-harness/releases/download/v0.1.16/Human-Harness-0.1.16-Windows-x64.zip">↓ 下载桌面版 · Windows x64</a></h2>
 
 <p align="center"><strong><a href="https://aliensco.github.io/human-harness/community/">硬件 Vibe 社区</a> · <a href="https://github.com/aliensco/human-harness/discussions">社区论坛</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=show-and-tell">晒作品</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=q-a">提问</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=ideas">许愿</a></strong></p>
 
@@ -50,7 +50,7 @@
 
 ## 快速开始
 
-[下载 Windows x64 便携版](https://github.com/aliensco/human-harness/releases/download/v0.1.15/Human-Harness-0.1.15-Windows-x64.zip)，解压后打开 `Human Harness.exe`。
+[下载 Windows x64 便携版](https://github.com/aliensco/human-harness/releases/download/v0.1.16/Human-Harness-0.1.16-Windows-x64.zip)，解压后打开 `Human Harness.exe`。
 
 从源码开发时，在仓库根目录运行：
 

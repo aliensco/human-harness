@@ -1,8 +1,8 @@
 # Human Harness for Windows
 
-## [↓ 下载桌面版 / Download for Windows x64](https://github.com/aliensco/human-harness/releases/download/v0.1.15/Human-Harness-0.1.15-Windows-x64.zip)
+## [↓ 下载桌面版 / Download for Windows x64](https://github.com/aliensco/human-harness/releases/download/v0.1.16/Human-Harness-0.1.16-Windows-x64.zip)
 
-**v0.1.15 · Portable ZIP · 164 MB** · [GitHub Releases](https://github.com/aliensco/human-harness/releases)
+**v0.1.16 · Portable ZIP · 164 MB** · [GitHub Releases](https://github.com/aliensco/human-harness/releases)
 
 解压整个文件夹，然后双击 `Human Harness.exe`。无需安装 Node.js。
 

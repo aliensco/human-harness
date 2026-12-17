@@ -6,7 +6,7 @@
 
 Aap kya banana chahte hain? Apna khayal likhein ya preview mein tabdeeli karein.
 
-**[↓ Windows ke liye download karein](https://github.com/aliensco/human-harness/releases/download/v0.1.15/Human-Harness-0.1.15-Windows-x64.zip)** · Windows x64 · v0.1.15
+**[↓ Windows ke liye download karein](https://github.com/aliensco/human-harness/releases/download/v0.1.16/Human-Harness-0.1.16-Windows-x64.zip)** · Windows x64 · v0.1.16
 
 Puri ZIP file extract karke Human Harness.exe kholein.
 

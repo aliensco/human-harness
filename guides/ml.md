@@ -6,7 +6,7 @@
 
 എന്താണ് നിർമിക്കാൻ ആഗ്രഹിക്കുന്നത്? ആശയം വിവരിക്കുക അല്ലെങ്കിൽ പ്രിവ്യൂ തിരുത്തുക.
 
-**[↓ Windows പതിപ്പ് ഡൗൺലോഡ് ചെയ്യുക](https://github.com/aliensco/human-harness/releases/download/v0.1.15/Human-Harness-0.1.15-Windows-x64.zip)** · Windows x64 · v0.1.15
+**[↓ Windows പതിപ്പ് ഡൗൺലോഡ് ചെയ്യുക](https://github.com/aliensco/human-harness/releases/download/v0.1.16/Human-Harness-0.1.16-Windows-x64.zip)** · Windows x64 · v0.1.16
 
 ZIP ഫയൽ പൂർണമായി എക്‌സ്‌ട്രാക്റ്റ് ചെയ്ത് Human Harness.exe തുറക്കുക.
 

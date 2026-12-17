@@ -6,7 +6,7 @@
 
 อยากสร้างอะไรวันนี้ บอกแนวคิดหรือแก้ไขในหน้าตัวอย่าง
 
-**[↓ ดาวน์โหลดสำหรับ Windows](https://github.com/aliensco/human-harness/releases/download/v0.1.15/Human-Harness-0.1.15-Windows-x64.zip)** · Windows x64 · v0.1.15
+**[↓ ดาวน์โหลดสำหรับ Windows](https://github.com/aliensco/human-harness/releases/download/v0.1.16/Human-Harness-0.1.16-Windows-x64.zip)** · Windows x64 · v0.1.16
 
 แตกไฟล์ ZIP ทั้งหมดแล้วเปิด Human Harness.exe
 

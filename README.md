@@ -8,7 +8,7 @@
 
 <h1 align="center">Human Harness</h1>
 
-<h2 align="center"><a href="https://github.com/aliensco/human-harness/releases/download/v0.1.15/Human-Harness-0.1.15-Windows-x64.zip">↓ Download desktop app · Windows x64</a></h2>
+<h2 align="center"><a href="https://github.com/aliensco/human-harness/releases/download/v0.1.16/Human-Harness-0.1.16-Windows-x64.zip">↓ Download desktop app · Windows x64</a></h2>
 
 <p align="center"><strong><a href="https://aliensco.github.io/human-harness/community/">Hardware Vibe Community</a> · <a href="https://github.com/aliensco/human-harness/discussions">Community forum</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=show-and-tell">Share a build</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=q-a">Ask a question</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=ideas">Suggest an idea</a></strong></p>
 
@@ -55,7 +55,7 @@ Post a prototype in [Show and tell](https://github.com/aliensco/human-harness/di
 
 ## Quick start
 
-[Download the portable Windows x64 app](https://github.com/aliensco/human-harness/releases/download/v0.1.15/Human-Harness-0.1.15-Windows-x64.zip), extract it, and open `Human Harness.exe`.
+[Download the portable Windows x64 app](https://github.com/aliensco/human-harness/releases/download/v0.1.16/Human-Harness-0.1.16-Windows-x64.zip), extract it, and open `Human Harness.exe`.
 
 For development from source, run the workbench from the repository root.
 

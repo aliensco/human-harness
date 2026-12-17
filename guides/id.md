@@ -6,7 +6,7 @@
 
 Apa yang ingin Anda buat? Jelaskan ide Anda atau edit proyek di pratinjau.
 
-**[↓ Unduh untuk Windows](https://github.com/aliensco/human-harness/releases/download/v0.1.15/Human-Harness-0.1.15-Windows-x64.zip)** · Windows x64 · v0.1.15
+**[↓ Unduh untuk Windows](https://github.com/aliensco/human-harness/releases/download/v0.1.16/Human-Harness-0.1.16-Windows-x64.zip)** · Windows x64 · v0.1.16
 
 Ekstrak seluruh arsip ZIP dan buka Human Harness.exe.
 
