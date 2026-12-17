@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; img-src 'self' https://github.com https://*.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Hardware Vibe · 开源硬件社区</title>
-<link rel="stylesheet" href="../assets/community.css?v=16">
-<script type="module" src="../assets/community.mjs?v=16"></script>
+<link rel="stylesheet" href="../assets/community.css?v=17">
+<script type="module" src="../assets/community.mjs?v=17"></script>
 </head>
 <body>
 <header><div class="top"><a class="brand" href="../zh/"><img src="../assets/human-harness-logo.png" alt="">Human Harness</a>
@@ -14,11 +14,15 @@
 <nav><a href="../workspace/">工作台</a><a href="https://github.com/aliensco/human-harness/discussions">讨论 ↗</a><button class="primary" id="publish">＋ 发布创意</button></nav></div></header>
 <main>
 <section id="projects" aria-labelledby="heading">
-<div class="section-head"><h1 id="heading">发现硬件灵感</h1><button id="favorites" aria-pressed="false">♡ 我的收藏</button></div>
-<div id="categories" aria-label="项目分类"></div>
-    <p id="feed-status" role="status"></p>
+<div class="mast">
+  <div><small>HARDWARE VIBE</small><h1 id="heading">开源硬件社区</h1>
+  <p>分享设计图和零件清单，把喜欢的项目带进工作台继续改。</p></div>
+  <img alt="" src="../assets/vibe-board.svg">
+</div>
+<div class="tools">
+<div id="categories" aria-label="项目分类"></div><span id="result-count"></span><button id="favorites" aria-pressed="false">我的收藏</button></div>
     <div id="cards" class="cards"></div>
-    <div class="foot"><button id="more" hidden>加载更多</button><a id="github-index">在 GitHub 查看创意 ↗</a></div>
+    <div class="foot"><a href="https://github.com/aliensco/human-harness/discussions">社区讨论 ↗</a><p id="feed-status" role="status"></p><button id="more" hidden>加载更多</button><a id="github-index">在 GitHub 查看创意 ↗</a></div>
   </section>
 </main>
 <dialog id="detail"><button id="dismiss" aria-label="关闭详情">×</button><div id="content"></div></dialog>

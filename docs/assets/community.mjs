@@ -67,14 +67,15 @@ function render() {
   const cards = [...items.values(), ...samples].filter(item =>
     (!onlySaved||saved.has(projectKey(item))) && (!category || item.category===category) &&
     [item.title,item.brief,item.owner,categories[item.category]].some(value=>value.toLowerCase().includes(search)));
+  $('result-count').textContent=cards.length+' 个项目';
   $('cards').replaceChildren(...cards.map(project=>{
     const card = node('article','','card');
     card.dataset.category = project.category;
     const open=node('button','','feature');
-    open.append(cover(project),node('span',project.title,'title'));
+    open.append(cover(project),node('span',categories[project.category],'kind'),node('span',project.title,'title'));
     open.onclick=()=>show(project);
     const star=node('button','','star'),key=projectKey(project);
-    const sync=()=>{star.textContent=saved.has(key)?'♥':'♡';star.setAttribute('aria-label',(saved.has(key)?'取消收藏':'收藏')+project.title);star.setAttribute('aria-pressed',String(saved.has(key)));};
+    const sync=()=>{star.setAttribute('aria-label',(saved.has(key)?'取消收藏':'收藏')+project.title);star.setAttribute('aria-pressed',String(saved.has(key)));};
     sync();
     star.onclick=()=>{
       if(saved.has(key))saved.delete(key);else saved.add(key);
@@ -82,11 +83,13 @@ function render() {
       sync();if(onlySaved)render();
     };
     const meta=node('div','','meta');
-    meta.append(node('span',project.owner+' · '+(project.stage==='示例项目'?'示例':project.stage)),star);
-    card.append(open,meta,link('用 Human Harness 打开 ↗',workbenchLink(project),'open-project'));
+    meta.append(node('span',project.owner+' · '+(project.stage==='示例项目'?'示例':project.stage)));
+    const enter=link('在工作台打开 ↗',workbenchLink(project),'open-project');
+    enter.setAttribute('aria-label','用 Human Harness 打开 '+project.title);
+    card.append(open,star,meta,enter);
     return card;
   }));
-  if(!cards.length) $('cards').append(node('p',onlySaved?'还没有匹配的收藏。点击卡片的爱心即可收藏到本机。':'没有匹配的项目。可换个关键词或加载更多。'));
+  if(!cards.length) $('cards').append(node('p',onlySaved?'还没有匹配的收藏。点击卡片的书签即可收藏到本机。':'没有匹配的项目。可换个关键词或加载更多。'));
 }
 
 for(const [key,label] of Object.entries({'':'全部',...categories})){

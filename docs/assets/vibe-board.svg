@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 570 220" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+ <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" stroke="#719b8d" stroke-opacity=".25"/></pattern>
+ <g id="pad"><circle r="5" fill="#ffc479" stroke="#743f25"/><circle r="2" fill="#244a43" stroke="none"/></g>
+ <g id="rail"><use href="#pad"/><use href="#pad" x="19"/><use href="#pad" x="38"/><use href="#pad" x="57"/><use href="#pad" x="76"/><use href="#pad" x="95"/><use href="#pad" x="114"/><use href="#pad" x="133"/><use href="#pad" x="152"/><use href="#pad" x="171"/><use href="#pad" x="190"/><use href="#pad" x="209"/></g>
+ <g id="pcb" transform="matrix(.96 -.39 .91 .45 125 121)">
+  <rect width="240" height="130" rx="12" fill="#27594e" stroke="#1c4439" stroke-width="2"/>
+  <rect x="2" y="2" width="236" height="126" rx="10" fill="#39816e" stroke="#9ecbb3"/>
+  <path d="M15 13v14l38 38h35M34 13v15l29 29h25M53 13v14l21 21h14M72 13v15l12 12h25M91 13v10l10 10h20M110 13l22 22v15M15 117l42-42h36M34 117l34-34h25M53 117l26-26h22M72 117l18-18h28M91 117l12-12h22M224 13l-40 40h-33M205 13l-31 31h-25M186 13l-24 24h-21M224 117l-40-40h-39M205 117l-31-31h-25M186 117l-23-23h-21" stroke="#9bc8a8" stroke-width="2"/>
+  <use href="#rail" x="15" y="13"/><use href="#rail" x="15" y="117"/>
+  <rect x="89" y="40" width="60" height="50" rx="3" fill="#c0e0bc" stroke="#173833"/>
+  <rect x="94" y="37" width="50" height="50" rx="3" fill="#213a39" stroke="#16302b"/>
+  <path d="M101 45h36v34h-36z" stroke="#597570"/><circle cx="106" cy="50" r="2" fill="#f8cf93"/>
+  <text x="107" y="67" fill="#fff9e7" font-family="monospace" font-size="13" font-weight="bold">H H</text>
+  <path d="M160 62h9m-9 6h9m-9 6h9M71 62h9m-9 6h9m-9 6h9" stroke="#ffdb9f" stroke-width="4"/>
+  <rect x="187" y="55" width="23" height="20" fill="#203a35"/><circle cx="198" cy="64" r="6" fill="#f3702e"/>
+  <rect x="-4" y="48" width="31" height="38" rx="3" fill="#acc9be" stroke="#214739"/>
+  <rect x="-12" y="41" width="31" height="38" rx="3" fill="#f6f6e9" stroke="#214739"/>
+  <path d="M-12 41v38l8 7V48z" fill="#718f83" stroke="#214739"/>
+ </g>
+</defs>
+<rect x="50" width="520" height="220" fill="url(#grid)"/>
+<g stroke="#639081" stroke-width="1.2">
+ <path d="M60 32h10m-5-5v10m450 155h10m-5-5v10M516 27h10m-5-5v10M65 186h10m-5-5v10"/>
+ <path d="M125 149l119 59 230-94-119-59z" fill="#a1cbba" fill-opacity=".24"/>
+ <path d="M125 149v-28m119 87v-29m230-65V86M355 55V27" stroke-dasharray="3 4"/>
+ <path d="M122 105l231-94m-235 87 8 14M349 4l8 14"/>
+</g>
+<use href="#pcb" y="6"/><use href="#pcb"/>
+<g stroke="#d45928" stroke-width="2"><path d="M272 97l-49-49H103M378 73l56-32h54M320 142l53 40h76"/><circle cx="272" cy="97" r="3" fill="#fff"/><circle cx="378" cy="73" r="3" fill="#fff"/><circle cx="320" cy="142" r="3" fill="#fff"/></g>
+<g fill="#28564a" font-family="monospace" font-size="12" font-weight="bold"><text x="105" y="41">U1 / MCU</text><text x="436" y="34">SW1</text><text x="383" y="175">GPIO</text></g>
+</svg>
