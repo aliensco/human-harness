@@ -1,4 +1,4 @@
-import {repo,prefix,categories,publishLink,parseIssue,workbenchLink,projectPrompt} from './community-data.mjs?v=2';
+import {repo,prefix,categories,publishLink,parseIssue,workbenchLink,projectPrompt} from './community-data.mjs?v=4';
 
 const $ = id => document.getElementById(id);
 const samples = [

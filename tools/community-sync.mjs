@@ -21,11 +21,11 @@ if(project){
     try{
       const signal=AbortSignal.timeout(18000);
       const first=await fetch(url,{redirect:'manual',signal});
-      const target=new URL(first.headers.get('location'));
-      if(!['https://objects.githubusercontent.com','https://private-user-images.githubusercontent.com','https://github-production-user-asset-6210df.s3.amazonaws.com','https://user-images.githubusercontent.com'].includes(target.origin)||
-         !target.pathname.includes('/1481817382/') && !url.includes('/assets/')) throw Error();
-      const res=await fetch(target,{redirect:'error',signal});
-      if(!res.ok)throw Error();
+      const target=first.ok?new URL(url):new URL(first.headers.get('location'));
+      if(!first.ok&&(!['https://objects.githubusercontent.com','https://private-user-images.githubusercontent.com','https://github-production-user-asset-6210df.s3.amazonaws.com','https://user-images.githubusercontent.com'].includes(target.origin)||
+         !target.pathname.includes('/1481817382/') && !url.includes('/assets/'))) throw Error();
+      const res=first.ok?first:await fetch(target,{redirect:'error',signal});
+      if(!res.ok||res.headers.get('content-type')?.includes('text/html'))throw Error();
       const chunks=[];
       for await(const chunk of res.body){
         left-=chunk.length;

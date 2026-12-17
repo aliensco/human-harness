@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; connect-src 'self' https: http://127.0.0.1:* http://localhost:*; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Human Harness · 开工台</title>
 <link rel="stylesheet" href="../assets/workspace.css">
-<script type="module" src="../assets/workspace.mjs?v=3"></script>
-<script type="module" src="../assets/chat.mjs?v=3"></script>
+<link rel="stylesheet" href="../assets/import-panel.css">
+<script type="module" src="../assets/workspace.mjs?v=4"></script>
+<script type="module" src="../assets/chat.mjs?v=4"></script>
 </head>
 <body>
 <main class="split">
@@ -16,6 +17,7 @@
     <div class="brand"><img src="../assets/human-harness-logo.png" alt="">Human Harness</div>
     <button id="chat-clear" data-icon="new">新对话</button>
     <button data-dialog="project-edit" data-icon="folder">项目设置</button>
+    <button type="button" id="import-open" data-icon="folder">图片与工程导入</button>
     <button data-tab="handoff" data-icon="pack">开工交接</button>
     <div class="rail-label">修改历史 <span id="change-count"></span></div>
     <div id="rounds"></div>
@@ -126,10 +128,30 @@
       </form>
     </dialog>
 <dialog id="project-edit" aria-label="项目设置"><header><h2>项目设置</h2><button aria-label="关闭" data-close>×</button></header><form id="brief" class="brief">
+        <section id="file-panel">
+          <label for="file-picker">添加图片、零件清单或工程包 <small> · 12 MB</small></label>
+          <input id="file-picker" type="file" multiple>
+          <div id="file-list"></div>
+          <button id="file-reset" type="button" hidden>清除附件与导入参数</button>
+          <button id="file-retry" type="button" hidden>重新同步</button>
+        </section>
         <label for="wish">你想做什么？</label>
         <textarea id="wish" maxlength="2000" rows="3" required></textarea>
         <label for="stock">手头的器件 <small>选填</small></label>
         <input id="stock" maxlength="500" placeholder="例如 Raspberry Pi Pico、SHT31">
+        <details id="vision-settings">
+          <summary>用视觉模型生成工程文件</summary>
+          <div id="vision-web">
+            <label>OpenAI 兼容 API 地址<input id="vision-base" placeholder="https://…/v1" autocomplete="off"></label>
+            <label>视觉模型<input id="vision-model" placeholder="模型名称"></label>
+            <label>API Key<input id="vision-key" type="password" autocomplete="off" placeholder="仅本页使用"></label>
+          </div>
+          <p>将项目描述、器件、附件名称、文本节选及最多两张图片发送给所选模型。支持矩形外壳、实心块和矩形面板，照片推算的尺寸需核对。</p>
+          <button type="button" id="vision-run">发送资料并生成设计</button>
+        </details>
+        <output id="file-note" role="status"></output>
+        <output id="file-specs"></output>
+        <button type="button" id="file-draft" hidden>下载设计草稿 ZIP</button>
         <div class="brief-actions"><button type="submit" class="primary">重新生成方案</button><button type="button" id="example">填入温湿度站示例</button></div>
         <small>更改项目描述或器件后重新生成，将替换当前方案并清除核对状态。</small><p id="planning" class="note" role="status"></p>
       </form>

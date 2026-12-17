@@ -1,0 +1,18 @@
+#project-edit{width:min(560px,94vw);max-height:90dvh;overflow:auto}
+#project-edit header{position:sticky;top:0;background:#1d1d1e;z-index:2}
+#file-panel,#vision-settings{padding:14px;border-radius:12px;border:1px solid #424449;background:#252629;min-width:0}
+#file-picker{border:none;padding:6px 0;background:transparent;width:100%}
+#file-picker::file-selector-button{border:none;border-radius:7px;padding:8px 12px;margin-right:10px;background:#414449;color:white;cursor:pointer}
+#file-list{max-height:180px;overflow:auto}
+#file-list div{display:flex;align-items:center;gap:10px;border-top:1px solid #393b40;padding:7px 0;font-size:13px}
+#file-list span{flex:1;overflow-wrap:anywhere}
+#file-list img{width:66px;height:52px;object-fit:contain;border-radius:6px}
+#vision-settings summary{cursor:pointer;font-weight:600;font-size:14px}
+#vision-settings p,#file-note{font-size:13px;line-height:1.6;color:#bec4cc;overflow-wrap:anywhere}
+#vision-web label{display:block;margin-top:12px}
+#file-specs{font-size:14px;white-space:pre-line;color:#ffbb8c}
+#brief output:empty{display:none}
+#brief{grid-template-columns:minmax(0,1fr)}
+#brief .brief-actions{flex-wrap:wrap}
+#brief #vision-run{background:#dae9ff;color:#172437;font-weight:600}
+#brief [hidden]{display:none}

@@ -26,5 +26,7 @@ export function projectPrompt(project) {
   return project.title+'\n'+project.brief+(project.url?'\n项目来源：'+project.url:'');
 }
 export function workbenchLink(project) {
-  return '../workspace/#'+new URLSearchParams({idea:projectPrompt(project)});
+  const params=new URLSearchParams({idea:projectPrompt(project)});
+  if(project.url?.startsWith(repo+'/issues/'))params.set('issue',project.url.split('/').pop());
+  return '../workspace/?import=4#'+params;
 }

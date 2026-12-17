@@ -1,12 +1,15 @@
 import {t,locale} from './i18n.mjs';
 import {lampChat} from './lamp.mjs';
-import { useDesigner, fillWire, projectContext, applyProjectPatch, startLocalProject } from './workspace.mjs?v=3';
+import { useDesigner, fillWire, projectContext, applyProjectPatch, startLocalProject } from './workspace.mjs?v=4';
 import { localProjectPatch, splitProjectReply } from './project-changes.mjs';
 
 const $ = id => document.getElementById(id);
 import { presets, preferences, designWire, planRound } from './team.mjs';
 const preferencesKey='hh-chat-models-v2';
 
+import {setupImport} from './import-panel.mjs';
+let activeProfile;
+setupImport(()=>activeProfile);
 if (window.harnessDesktop?.chat) {
   $('chat').hidden = false;
   const scroller = $('chat-log').parentElement;
@@ -218,6 +221,7 @@ if (window.harnessDesktop?.chat) {
     config=draft;
     try{localStorage.setItem(preferencesKey,JSON.stringify(preferences(config)));}catch{}
     connection=config.mode==='local'?null:config;
+    activeProfile=connection?.profiles.find(p=>p.id===connection.assignments.lead);
     useDesigner(connection?project=>designWire(config,window.harnessDesktop,project):null);
     if(connection)fillWire();
     $('chat-provider').textContent=!connection?t('本地规划'):config.mode==='team'?'多 Agent · 3 个角色':

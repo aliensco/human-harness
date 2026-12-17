@@ -1,3 +1,4 @@
+import {takeParts,saveWeb} from './import-panel.mjs';
 import {wireOrder,orderPage,lengths} from './purchase.mjs';
 import {partSheet,circuitSheet} from './sheets.mjs';
 import {initLanguage,t,locale} from './i18n.mjs';
@@ -518,7 +519,7 @@ function updateHandoff() {
     li.append(link);
     return li;
   }));
-  $('export').disabled=!hasTasks || pending.length>0 || !window.harnessDesktop;
+  $('export').disabled=!hasTasks || pending.length>0;
   $('export-result').textContent='';
   persist();
 }
@@ -771,7 +772,11 @@ $('brief').addEventListener('submit', event => {
   const wish=$('wish').value.trim();
   if(!wish)return;
   const stock=$('stock').value.trim();
-  if (wish!==state.wish || stock!==state.stock) state={...createProject(wish,stock),history:state.history};
+  const imported=takeParts();
+  if (wish!==state.wish || stock!==state.stock || Object.keys(imported).length) {
+    const project=createProject(wish,stock);
+    state={...project,parts:{...project.parts,...imported},history:state.history};
+  }
   render();
   if($('project-edit').open)fillWire();
   $('project-edit').close();
@@ -780,7 +785,7 @@ $('brief').addEventListener('submit', event => {
 });
 $('example').addEventListener('click',()=>{
   if ($('project-edit').open && state.wish && !confirm(t('载入示例会替换当前项目和核对状态，继续吗？'))) return;
-  $('wish').value=example.wish;$('stock').value=example.stock;$('brief').requestSubmit();
+  takeParts();$('wish').value=example.wish;$('stock').value=example.stock;$('brief').requestSubmit();
 });
 $('export').addEventListener('click',async()=>{
   if(pendingChecks().length)return;
@@ -834,6 +839,11 @@ $('export').addEventListener('click',async()=>{
   files['START.md']=instructions.join('\n')+'\n';
   $('export').disabled=true;
   try {
+    if(!window.harnessDesktop){
+      saveWeb(files);
+      $('export-result').textContent='已生成 Human-Harness.zip';
+      return;
+    }
     const saved=await window.harnessDesktop.exportProject(files);
     $('export-result').textContent=saved?(window.harnessDesktop.mobile?saved:'已保存到 '+saved):'已取消导出';
   } catch { $('export-result').textContent='保存失败，请选择可写的目录重试。'; }
@@ -970,15 +980,3 @@ if(window.harnessDesktop) showPage('chat');
 render();
 selectView('overview',true);
 new ResizeObserver(()=>{if(!engine&&!viewerLoading&&$('project').getClientRects().length)refreshViewer();}).observe($('project'));
-
-// Community briefs are drafts. The user chooses whether to send them to a model.
-if (!window.harnessDesktop && location.hash.startsWith('#idea=')) {
-  const brief = new URLSearchParams(location.hash.slice(1)).get('idea');
-  if (brief?.trim()) {
-    const wish = $('wish');
-    wish.value = brief.slice(0, wish.maxLength);
-    wish.rows = 7;
-    $('project-edit').showModal();
-    wish.focus();
-  }
-}
