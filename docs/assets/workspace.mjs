@@ -970,3 +970,13 @@ if(window.harnessDesktop) showPage('chat');
 render();
 selectView('overview',true);
 new ResizeObserver(()=>{if(!engine&&!viewerLoading&&$('project').getClientRects().length)refreshViewer();}).observe($('project'));
+
+// Community briefs are drafts. The user chooses whether to send them to a model.
+if (!window.harnessDesktop && location.hash.startsWith('#idea=')) {
+  const brief = new URLSearchParams(location.hash.slice(1)).get('idea');
+  if (brief?.trim()) {
+    $('chat-message').value = brief.slice(0, 2000);
+    showPage('chat');
+    $('chat-message').focus();
+  }
+}

@@ -10,7 +10,7 @@
 
 <h2 align="center"><a href="https://github.com/aliensco/human-harness/releases/download/v0.1.15/Human-Harness-0.1.15-Windows-x64.zip">↓ Download desktop app · Windows x64</a></h2>
 
-<p align="center"><strong><a href="https://github.com/aliensco/human-harness/discussions">Community forum</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=show-and-tell">Share a build</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=q-a">Ask a question</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=ideas">Suggest an idea</a></strong></p>
+<p align="center"><strong><a href="https://aliensco.github.io/human-harness/community/">Hardware Vibe Community</a> · <a href="https://github.com/aliensco/human-harness/discussions">Community forum</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=show-and-tell">Share a build</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=q-a">Ask a question</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=ideas">Suggest an idea</a></strong></p>
 
 <p align="center">Portable ZIP, approx. 164 MB. Extract the whole folder and open <code>Human Harness.exe</code>. <a href="https://github.com/aliensco/human-harness/releases">All releases</a></p>
 

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Hardware Vibe · 开源硬件社区</title>
+<link rel="stylesheet" href="../assets/community.css">
+<script type="module" src="../assets/community.mjs"></script>
+</head>
+<body>
+<header><a class="brand" href="../zh/"><img src="../assets/human-harness-logo.png" alt="">Human Harness</a><nav><a href="../workspace/">工作台</a><a href="https://github.com/aliensco/human-harness/discussions">社区论坛 ↗</a></nav></header>
+<main>
+  <section class="hero">
+    <div><p class="eyebrow">HARDWARE VIBE / 开源硬件社区</p><h1>把硬件创意<br>交给社区一起做。</h1><p>发布想做的东西，分享电路和结构文件。看到喜欢的项目，就带进 Human Harness 接着做。</p><button class="primary" id="publish">发布硬件创意 <span aria-hidden="true">↗</span></button></div>
+    <div class="steps"><p class="eyebrow">从想法到样机</p><ol><li>公开创意<span>照片 · 需求 · 仓库链接</span></li><li>社区讨论<span>GitHub 评论 · 迭代记录</span></li><li>导入工作台<span>规划电路 · 3D 打印 · CNC</span></li></ol></div>
+  </section>
+  <section id="projects" aria-labelledby="heading">
+    <div class="section-head"><h2 id="heading">探索项目</h2><label>搜索项目 <input type="search" id="filter" placeholder="例如灯具、Pico、CNC"></label></div>
+    <div id="categories" aria-label="项目分类"></div>
+    <p id="feed-status" role="status"></p>
+    <div id="cards" class="cards"></div>
+    <div class="foot"><button id="more" hidden>加载更多</button><a id="github-index">在 GitHub 查看创意 ↗</a></div>
+  </section>
+</main>
+<dialog id="editor" aria-labelledby="editor-title"><form id="idea-form">
+  <div class="section-head"><h2 id="editor-title">发布硬件创意</h2><button type="button" id="cancel" aria-label="关闭">×</button></div>
+  <label>项目名称<input name="title" required maxlength="90"></label>
+  <label>加工方向<select name="category"></select></label>
+  <label>你想做什么？<textarea name="brief" required maxlength="1200" rows="5" placeholder="写下用途、尺寸、已有器件，或希望社区解决的问题"></textarea></label>
+  <label>仓库或资料网址（选填）<input name="source" type="url" maxlength="500" placeholder="https://"></label>
+  <p>下一步在 GitHub 确认发布。可以在 GitHub 编辑器里附照片、工程文件链接或 ZIP。</p>
+  <button class="primary" type="submit">去 GitHub 确认发布 ↗</button>
+</form></dialog>
+</body></html>

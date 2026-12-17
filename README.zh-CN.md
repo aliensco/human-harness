@@ -10,7 +10,7 @@
 
 <h2 align="center"><a href="https://github.com/aliensco/human-harness/releases/download/v0.1.15/Human-Harness-0.1.15-Windows-x64.zip">↓ 下载桌面版 · Windows x64</a></h2>
 
-<p align="center"><strong><a href="https://github.com/aliensco/human-harness/discussions">社区论坛</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=show-and-tell">晒作品</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=q-a">提问</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=ideas">许愿</a></strong></p>
+<p align="center"><strong><a href="https://aliensco.github.io/human-harness/community/">硬件 Vibe 社区</a> · <a href="https://github.com/aliensco/human-harness/discussions">社区论坛</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=show-and-tell">晒作品</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=q-a">提问</a>　·　<a href="https://github.com/aliensco/human-harness/discussions/new?category=ideas">许愿</a></strong></p>
 
 <p align="center">便携 ZIP，约 164 MB。解压整个文件夹后，双击 <code>Human Harness.exe</code>。 <a href="https://github.com/aliensco/human-harness/releases">所有版本</a></p>
 
