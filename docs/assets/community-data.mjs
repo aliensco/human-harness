@@ -12,7 +12,7 @@ export function publishLink({title, category, brief, source}) {
 }
 export function parseIssue(issue) {
   if (!Number.isSafeInteger(issue?.number) || issue.number<1 || issue.pull_request ||
-      !issue.title?.startsWith(prefix) || !issue.body?.startsWith(marker)) return null;
+      !issue.title?.startsWith(prefix) || !issue.body?.includes(marker)) return null;
   const category = issue.body.match(/^类别：([a-z]+)$/m)?.[1];
   const brief = issue.body.replace(/\r\n/g,'\n').split('### 项目创意\n')[1]?.split('\n### 来源与加工资料')[0]?.trim();
   if (!brief || !Object.hasOwn(categories,category)) return null;

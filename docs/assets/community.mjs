@@ -1,4 +1,4 @@
-import {repo,prefix,categories,publishLink,parseIssue,workbenchLink,projectPrompt} from './community-data.mjs';
+import {repo,prefix,categories,publishLink,parseIssue,workbenchLink,projectPrompt} from './community-data.mjs?v=2';
 
 const $ = id => document.getElementById(id);
 const samples = [
@@ -61,23 +61,47 @@ for(const [key,label] of Object.entries({'':'全部',...categories})){
   if(key) form.elements.category.add(new Option(label,key));
 }
 $('filter').oninput=render;
+// Public launch example for visitors without GitHub API access.
+const launchIssue={
+  "number": 2,
+  "title": "[Hardware Vibe] 桌面温湿度站 · 社区联调示例",
+  "body": "<!-- hardware-vibe:v1 -->\n\n类别：mixed\n\n### 项目创意\n\n使用 Raspberry Pi Pico 和 SHT31 做一台桌面温湿度站，通过 USB 串口显示温湿度。3D 打印 80 × 55 × 24 mm 的 PLA 开口外壳。\n\n### 来源与加工资料\n\nhttps://aliensco.github.io/human-harness/community/\n\n[vibe-pico-parts.txt](https://github.com/user-attachments/files/36487684/vibe-pico-parts.txt)",
+  "user": {
+    "login": "aliensco"
+  },
+  "state": "open"
+};
+let useSearch=false;
+async function readPage(){
+  const path=useSearch
+    ? 'search/issues?q=repo:aliensco/human-harness+is:issue+Hardware+Vibe+in:title&sort=created&order=desc'
+    : 'repos/aliensco/human-harness/issues?state=all';
+  const response=await fetch('https://api.github.com/'+path+'&per_page=50&page='+nextPage,{signal:AbortSignal.timeout(5500)});
+  if(!response.ok)throw Error('Feed unavailable');
+  const data=await response.json();
+  return {issues:useSearch?data.items:data,more:/rel="next"/.test(response.headers.get('Link')||'')};
+}
 async function loadMore(){
   if(loading||!nextPage)return;
   loading=true;
   $('more').disabled=true;
   try{
-    const api='https://api.github.com/repos/aliensco/human-harness/issues?state=all&per_page=50&page='+nextPage;
-    const response=await fetch(api,{signal:AbortSignal.timeout(8500)});
-    if(!response.ok)throw Error('Search unavailable');
-    for(const issue of await response.json()){
+    const page=await readPage().catch(error=>{
+      if(nextPage!==1)throw error;
+      useSearch=!useSearch;
+      return readPage();
+    });
+    if(nextPage===1)items.clear();
+    for(const issue of page.issues){
       const project=parseIssue(issue);
       if(project)items.set(issue.number,project);
     }
-    nextPage=/rel="next"/.test(response.headers.get('Link')||'')?nextPage+1:0;
+    nextPage=page.more?nextPage+1:0;
     $('feed-status').textContent=items.size?'已读取 '+items.size+' 个公开创意。':'当前页暂无公开创意。下方为 Human Harness 示例。';
     $('more').textContent='加载更多';
   }catch{
-    $('feed-status').textContent='暂时无法读取 GitHub 动态。仍可浏览示例，或直接到 GitHub 查看与发布。';
+    if(nextPage===1)items.set(launchIssue.number,parseIssue(launchIssue));
+    $('feed-status').textContent=nextPage===1?'暂时无法同步，正在展示缓存的公开创意。最新内容见 GitHub。':'暂时无法加载更多创意。';
     $('more').textContent='重试同步';
   }finally{
     loading=false;
