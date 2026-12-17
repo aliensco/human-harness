@@ -1,0 +1,27 @@
+name: Public community attachments
+on:
+  issues:
+    types: [opened, edited, deleted]
+permissions:
+  contents: write
+jobs:
+  sync:
+    if: github.repository == 'aliensco/human-harness' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sync attachment data without executing uploaded files
+        env:
+          GIT_INDEX_FILE: ${{ runner.temp }}/community.index
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions[bot]@users.noreply.github.com
+          for i in 1 2 3; do
+            node tools/community-sync.mjs "$GITHUB_EVENT_PATH" "$RUNNER_TEMP/files.json" && exit 0
+            sleep 3
+          done
+          exit 1
