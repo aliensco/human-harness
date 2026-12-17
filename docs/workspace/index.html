@@ -6,7 +6,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Human Harness · 开工台</title>
 <link rel="stylesheet" href="../assets/workspace.css">
-<script type="module" src="../assets/workspace.mjs"></script>
+<script type="module" src="../assets/workspace.mjs?v=3"></script>
 <script type="module" src="../assets/chat.mjs"></script>
 </head>
 <body>
@@ -127,7 +127,7 @@
     </dialog>
 <dialog id="project-edit" aria-label="项目设置"><header><h2>项目设置</h2><button aria-label="关闭" data-close>×</button></header><form id="brief" class="brief">
         <label for="wish">你想做什么？</label>
-        <textarea id="wish" maxlength="700" rows="3" required></textarea>
+        <textarea id="wish" maxlength="2000" rows="3" required></textarea>
         <label for="stock">手头的器件 <small>选填</small></label>
         <input id="stock" maxlength="500" placeholder="例如 Raspberry Pi Pico、SHT31">
         <div class="brief-actions"><button type="submit" class="primary">重新生成方案</button><button type="button" id="example">填入温湿度站示例</button></div>

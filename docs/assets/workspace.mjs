@@ -975,8 +975,10 @@ new ResizeObserver(()=>{if(!engine&&!viewerLoading&&$('project').getClientRects(
 if (!window.harnessDesktop && location.hash.startsWith('#idea=')) {
   const brief = new URLSearchParams(location.hash.slice(1)).get('idea');
   if (brief?.trim()) {
-    $('chat-message').value = brief.slice(0, 2000);
-    showPage('chat');
-    $('chat-message').focus();
+    const wish = $('wish');
+    wish.value = brief.slice(0, wish.maxLength);
+    wish.rows = 7;
+    $('project-edit').showModal();
+    wish.focus();
   }
 }
